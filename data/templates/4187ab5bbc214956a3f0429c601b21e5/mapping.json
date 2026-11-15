@@ -1,0 +1,258 @@
+{
+  "version": 5,
+  "texts": [
+    {
+      "key": "headline",
+      "label": "主标题",
+      "description": "取自原文，保留完整标签、日期及身高数值。",
+      "layer_id": 17,
+      "rect": {
+        "x": 65.0,
+        "y": 185.0,
+        "width": 1318.0,
+        "height": 185.0
+      },
+      "min_size": 2.4608098983764646,
+      "max_size": 4.101349830627441,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{mainTitle}",
+      "align": "center"
+    },
+    {
+      "key": "growth",
+      "label": "生长变化",
+      "description": "取自原文，保留完整标签、日期及身高数值。",
+      "layer_id": 19,
+      "rect": {
+        "x": 171.0,
+        "y": 425.0,
+        "width": 985.0,
+        "height": 129.0
+      },
+      "min_size": 6.654516220092773,
+      "max_size": 11.090860366821289,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{resultTitle}",
+      "align": "center"
+    },
+    {
+      "key": "patient",
+      "label": "姓名与年龄",
+      "description": "取自原文，保留完整标签、日期及身高数值。",
+      "layer_id": 58,
+      "rect": {
+        "x": 422.0,
+        "y": 590.0,
+        "width": 775.0,
+        "height": 93.0
+      },
+      "min_size": 21.91373291015625,
+      "max_size": 36.52288818359375,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "姓名：{name}     {ageLabel}：{ageValue}",
+      "align": "left"
+    },
+    {
+      "key": "before_date",
+      "label": "管理前日期",
+      "description": "取自原文，保留完整标签、日期及身高数值。",
+      "layer_id": 31,
+      "rect": {
+        "x": 100.0,
+        "y": 1885.0,
+        "width": 590.0,
+        "height": 80.0
+      },
+      "min_size": 7.199999999999999,
+      "max_size": 12.0,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{beforeDateRaw}",
+      "align": "center"
+    },
+    {
+      "key": "after_date",
+      "label": "管理后日期",
+      "description": "取自原文，保留完整标签、日期及身高数值。",
+      "layer_id": 47,
+      "rect": {
+        "x": 758.0,
+        "y": 1885.0,
+        "width": 590.0,
+        "height": 80.0
+      },
+      "min_size": 7.199999999999999,
+      "max_size": 12.0,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{afterDateRaw}",
+      "align": "center"
+    },
+    {
+      "key": "before_height",
+      "label": "管理前底部身高",
+      "description": "取自原文，保留完整标签、日期及身高数值。",
+      "layer_id": 33,
+      "rect": {
+        "x": 378.0,
+        "y": 1960.0,
+        "width": 245.0,
+        "height": 80.0
+      },
+      "min_size": 9.79819221496582,
+      "max_size": 16.330320358276367,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{beforeHeightValue}cm",
+      "align": "left"
+    },
+    {
+      "key": "after_height",
+      "label": "管理后底部身高",
+      "description": "取自原文，保留完整标签、日期及身高数值。",
+      "layer_id": 49,
+      "rect": {
+        "x": 989.0,
+        "y": 1960.0,
+        "width": 280.0,
+        "height": 80.0
+      },
+      "min_size": 9.79819221496582,
+      "max_size": 16.330320358276367,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{afterHeightValue}cm",
+      "align": "center"
+    },
+    {
+      "key": "before_marker",
+      "label": "管理前头顶身高",
+      "description": "取自原文，保留完整标签、日期及身高数值。",
+      "layer_id": 27,
+      "rect": {
+        "x": 100.0,
+        "y": 730.0,
+        "width": 245.0,
+        "height": 80.0
+      },
+      "min_size": 12.048162460327148,
+      "max_size": 20.080270767211914,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{beforeHeightValue}cm",
+      "align": "center"
+    },
+    {
+      "key": "after_marker",
+      "label": "管理后头顶身高",
+      "description": "取自原文，保留完整标签、日期及身高数值。",
+      "layer_id": 43,
+      "rect": {
+        "x": 758.0,
+        "y": 730.0,
+        "width": 245.0,
+        "height": 80.0
+      },
+      "min_size": 12.048162460327148,
+      "max_size": 20.080270767211914,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{afterHeightValue}cm",
+      "align": "center"
+    }
+  ],
+  "photos": [
+    {
+      "key": "before",
+      "label": "管理前",
+      "description": "管理前原始照片",
+      "anchor_layer_id": 25,
+      "hide_layer_ids": [
+        26,
+        28
+      ],
+      "rect": {
+        "x": 88.0,
+        "y": 730.0,
+        "width": 615.0,
+        "height": 1092.0
+      },
+      "fit": "cover",
+      "focus_x": 0.5,
+      "focus_y": 0.5,
+      "clip_to_anchor": true,
+      "required": true,
+      "annotation_layer_ids": [
+        27,
+        29
+      ],
+      "annotation_line_id": 29,
+      "verified_anchors": null
+    },
+    {
+      "key": "after",
+      "label": "管理后",
+      "description": "管理后原始照片",
+      "anchor_layer_id": 40,
+      "hide_layer_ids": [
+        41,
+        42
+      ],
+      "rect": {
+        "x": 746.0,
+        "y": 730.0,
+        "width": 615.0,
+        "height": 1092.0
+      },
+      "fit": "cover",
+      "focus_x": 0.5,
+      "focus_y": 0.5,
+      "clip_to_anchor": true,
+      "required": true,
+      "annotation_layer_ids": [
+        43,
+        45
+      ],
+      "annotation_line_id": 45,
+      "verified_anchors": null
+    }
+  ],
+  "fixed_texts": [],
+  "hide_layer_ids": [],
+  "notes": "青羊 · 身高对比。保留原版图层与标签，照片共用脚底基线和身高比例。人物占比规则：按孩子和合影医生的完整人物范围尽量放大，保留医生和孩子原照片中可见的头部、脸、身体和脚，不新增裁切。孩子高度以照片区域80%为放大目标，遇到医生完整保留的限制时以完整人物为准。前后照片按同一像素/厘米等比例缩放，保留头顶标注和共同鞋底基准，不拉伸人物。",
+  "height_comparison": {
+    "before_photo": "before",
+    "after_photo": "after",
+    "before_height_field": "before_height",
+    "after_height_field": "after_height",
+    "baseline_inset": 78.0,
+    "subject_height_ratio": 0.8,
+    "review_hide_layer_ids": [
+      30,
+      34,
+      46,
+      50
+    ]
+  },
+  "video_cover": null,
+  "copy_labels": [
+    "青羊",
+    "青羊-身高对比",
+    "姓名",
+    "初诊年龄",
+    "复诊年龄",
+    "年龄"
+  ]
+}

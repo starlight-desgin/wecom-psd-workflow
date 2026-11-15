@@ -1,0 +1,191 @@
+{
+  "version": 5,
+  "texts": [
+    {
+      "key": "title",
+      "label": "封面标题",
+      "description": "数值与小数点按原文照排，标题去除其他标点，按语义分为 2～3 行。白字为主，黄色只强调 1～2 个关键短语。",
+      "layer_id": 49,
+      "rect": {
+        "x": 90.0,
+        "y": 1490.0,
+        "width": 900.0,
+        "height": 285.0
+      },
+      "min_size": 49.282640075683595,
+      "max_size": 82.13773345947266,
+      "max_lines": 3,
+      "font": null,
+      "required": true,
+      "format_template": null,
+      "align": "center"
+    },
+    {
+      "key": "doctor",
+      "label": "医生姓名",
+      "description": "署名中的完整姓名，精确匹配内置照片。",
+      "layer_id": 54,
+      "rect": {
+        "x": 210.0,
+        "y": 704.0,
+        "width": 106.0,
+        "height": 270.0
+      },
+      "min_size": 16.47091255187988,
+      "max_size": 27.451520919799805,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": null,
+      "align": null
+    },
+    {
+      "key": "affiliation",
+      "label": "医院或科室署名",
+      "description": "完整医院或科室名称，保留原文，例如生长发育科门诊医生。",
+      "layer_id": 53,
+      "rect": {
+        "x": 144.0,
+        "y": 704.0,
+        "width": 65.0,
+        "height": 450.0
+      },
+      "min_size": 33.43150177001953,
+      "max_size": 55.71916961669922,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": null,
+      "align": null
+    }
+  ],
+  "photos": [],
+  "fixed_texts": [],
+  "hide_layer_ids": [],
+  "notes": "根据完整署名选择已有医生图层，仅显示指定医生。每条标题单独生成封面，共用末尾署名时使用同一医生；保留模板医院标识、栏目图案和原有版式。封面标题保留原文数值符号，以白字为主，黄色仅用于关键词强调。",
+  "height_comparison": null,
+  "video_cover": {
+    "hospital": "西南儿童医院",
+    "aliases": [
+      "西南儿童医院",
+      "西南儿童",
+      "武侯",
+      "武侯医院"
+    ],
+    "doctor_group_id": 30,
+    "doctors": [
+      {
+        "name": "庹羽",
+        "layer_id": 29
+      },
+      {
+        "name": "蒋涛",
+        "layer_id": 28
+      },
+      {
+        "name": "陈海霞",
+        "layer_id": 27
+      },
+      {
+        "name": "蒋小君",
+        "layer_id": 26
+      },
+      {
+        "name": "胡其勇",
+        "layer_id": 25
+      },
+      {
+        "name": "刘文军",
+        "layer_id": 24
+      },
+      {
+        "name": "王强",
+        "layer_id": 23
+      },
+      {
+        "name": "柴芳",
+        "layer_id": 22
+      },
+      {
+        "name": "沈核",
+        "layer_id": 21
+      },
+      {
+        "name": "吴刚",
+        "layer_id": 20
+      },
+      {
+        "name": "单伟",
+        "layer_id": 19
+      },
+      {
+        "name": "文静",
+        "layer_id": 18
+      },
+      {
+        "name": "朱莉",
+        "layer_id": 17
+      },
+      {
+        "name": "麻宝斌",
+        "layer_id": 16
+      },
+      {
+        "name": "何丽",
+        "layer_id": 15
+      },
+      {
+        "name": "陈娟",
+        "layer_id": 14
+      },
+      {
+        "name": "马雪琳",
+        "layer_id": 13
+      },
+      {
+        "name": "王娟",
+        "layer_id": 12
+      },
+      {
+        "name": "陈霞",
+        "layer_id": 11
+      },
+      {
+        "name": "孙飞扬",
+        "layer_id": 10
+      },
+      {
+        "name": "刘海波",
+        "layer_id": 9
+      },
+      {
+        "name": "李薇",
+        "layer_id": 8
+      },
+      {
+        "name": "叶兰",
+        "layer_id": 7
+      },
+      {
+        "name": "柯影",
+        "layer_id": 6
+      },
+      {
+        "name": "姚小琴",
+        "layer_id": 5
+      },
+      {
+        "name": "王宏鹦",
+        "layer_id": 4
+      },
+      {
+        "name": "孟凡刚",
+        "layer_id": 3
+      }
+    ],
+    "title_field": "title",
+    "doctor_field": "doctor",
+    "affiliation_field": "affiliation"
+  },
+  "copy_labels": []
+}

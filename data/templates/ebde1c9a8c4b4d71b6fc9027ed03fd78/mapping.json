@@ -1,0 +1,291 @@
+{
+  "version": 7,
+  "texts": [
+    {
+      "key": "headline",
+      "label": "主标题",
+      "description": "沿用已保存的 PS 插件格式 {mainTitle}。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 63,
+      "rect": {
+        "x": 70.0,
+        "y": 130.0,
+        "width": 1102.0,
+        "height": 150.0
+      },
+      "min_size": 33.07121887207031,
+      "max_size": 55.11869812011719,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{mainTitle}",
+      "align": "center"
+    },
+    {
+      "key": "growth",
+      "label": "生长变化",
+      "description": "沿用已保存的 PS 插件格式 {resultTitle}。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 49,
+      "rect": {
+        "x": 320.0,
+        "y": 285.0,
+        "width": 730.0,
+        "height": 110.0
+      },
+      "min_size": 24.309672546386718,
+      "max_size": 40.51612091064453,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{resultTitle}",
+      "align": "center"
+    },
+    {
+      "key": "name",
+      "label": "姓名",
+      "description": "沿用已保存的 PS 插件格式 {name}。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 54,
+      "rect": {
+        "x": 442.0,
+        "y": 427.0,
+        "width": 220.0,
+        "height": 80.0
+      },
+      "min_size": 21.91373291015625,
+      "max_size": 36.52288818359375,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{name}",
+      "align": "left"
+    },
+    {
+      "key": "age",
+      "label": "年龄",
+      "description": "沿用已保存的 PS 插件格式 {ageValue}。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 56,
+      "rect": {
+        "x": 852.0,
+        "y": 427.0,
+        "width": 268.0,
+        "height": 80.0
+      },
+      "min_size": 21.91373291015625,
+      "max_size": 36.52288818359375,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{ageValue}",
+      "align": "left"
+    },
+    {
+      "key": "before_marker",
+      "label": "管理前头顶身高",
+      "description": "沿用已保存的 PS 插件格式 {beforeHeightValue}cm。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 37,
+      "rect": {
+        "x": 153.0,
+        "y": 625.0,
+        "width": 249.0,
+        "height": 65.0
+      },
+      "min_size": 6.950555992126465,
+      "max_size": 11.584259986877441,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{beforeHeightValue}cm",
+      "align": "left"
+    },
+    {
+      "key": "after_marker",
+      "label": "管理后头顶身高",
+      "description": "沿用已保存的 PS 插件格式 {afterHeightValue}cm。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 38,
+      "rect": {
+        "x": 684.0,
+        "y": 602.0,
+        "width": 250.0,
+        "height": 65.0
+      },
+      "min_size": 6.950555992126465,
+      "max_size": 11.584259986877441,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{afterHeightValue}cm",
+      "align": "left"
+    },
+    {
+      "key": "before_height",
+      "label": "管理前底部身高",
+      "description": "沿用已保存的 PS 插件格式 {beforeHeightValue}cm。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 19,
+      "rect": {
+        "x": 120.0,
+        "y": 1572.0,
+        "width": 460.0,
+        "height": 95.0
+      },
+      "min_size": 7.199999999999999,
+      "max_size": 12.0,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{beforeHeightValue}cm",
+      "align": "center"
+    },
+    {
+      "key": "after_height",
+      "label": "管理后底部身高",
+      "description": "沿用已保存的 PS 插件格式 {afterHeightValue}cm。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 32,
+      "rect": {
+        "x": 680.0,
+        "y": 1572.0,
+        "width": 460.0,
+        "height": 95.0
+      },
+      "min_size": 7.199999999999999,
+      "max_size": 12.0,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{afterHeightValue}cm",
+      "align": "center"
+    },
+    {
+      "key": "before_date",
+      "label": "管理前日期",
+      "description": "沿用已保存的 PS 插件格式 {beforeDateRaw}测量身高。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 18,
+      "rect": {
+        "x": 130.0,
+        "y": 1506.0,
+        "width": 440.0,
+        "height": 75.0
+      },
+      "min_size": 7.199999999999999,
+      "max_size": 12.0,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{beforeDateRaw}测量身高",
+      "align": "center"
+    },
+    {
+      "key": "after_date",
+      "label": "管理后日期",
+      "description": "沿用已保存的 PS 插件格式 {afterDateRaw}测量身高。变量取自原文，保留完整日期、精确数字和标签。",
+      "layer_id": 31,
+      "rect": {
+        "x": 686.0,
+        "y": 1506.0,
+        "width": 440.0,
+        "height": 75.0
+      },
+      "min_size": 7.199999999999999,
+      "max_size": 12.0,
+      "max_lines": 1,
+      "font": null,
+      "required": true,
+      "format_template": "{afterDateRaw}测量身高",
+      "align": "center"
+    }
+  ],
+  "photos": [
+    {
+      "key": "before",
+      "label": "管理前",
+      "description": "较早日期，放在左侧",
+      "anchor_layer_id": 9,
+      "hide_layer_ids": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "rect": {
+        "x": 85.0,
+        "y": 530.0,
+        "width": 514.0,
+        "height": 949.0
+      },
+      "fit": "cover",
+      "focus_x": 0.5,
+      "focus_y": 0.5,
+      "clip_to_anchor": true,
+      "required": true,
+      "annotation_layer_ids": [
+        37,
+        35
+      ],
+      "annotation_line_id": 35,
+      "verified_anchors": null
+    },
+    {
+      "key": "after",
+      "label": "管理后",
+      "description": "较晚日期，放在右侧",
+      "anchor_layer_id": 22,
+      "hide_layer_ids": [
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "rect": {
+        "x": 643.0,
+        "y": 530.0,
+        "width": 515.0,
+        "height": 949.0
+      },
+      "fit": "cover",
+      "focus_x": 0.5,
+      "focus_y": 0.5,
+      "clip_to_anchor": true,
+      "required": true,
+      "annotation_layer_ids": [
+        38,
+        36
+      ],
+      "annotation_line_id": 36,
+      "verified_anchors": null
+    }
+  ],
+  "fixed_texts": [],
+  "hide_layer_ids": [
+    71,
+    66
+  ],
+  "notes": "郑州 · 身高对比。文字图层和格式精确沿用儿童身高案例填充 V2 保存的 Photoshop 图层 ID。保留顶部医院标识、背景和底部说明，隐藏照片区域的医院斜向水印。照片按共同鞋底基准、同一像素/厘米等比例缩放；横线贴合孩子真实头顶。 人物占比规则：按孩子和合影医生的完整人物范围尽量放大，保留医生和孩子原照片中可见的头部、脸、身体和脚，不新增裁切。孩子高度以照片区域80%为放大目标，遇到医生完整保留的限制时以完整人物为准。前后照片按同一像素/厘米等比例缩放，保留头顶标注和共同鞋底基准，不拉伸人物。",
+  "height_comparison": {
+    "before_photo": "before",
+    "after_photo": "after",
+    "before_height_field": "before_height",
+    "after_height_field": "after_height",
+    "baseline_inset": 24.0,
+    "subject_height_ratio": 0.8,
+    "review_hide_layer_ids": [
+      15,
+      16,
+      28,
+      29
+    ]
+  },
+  "video_cover": null,
+  "copy_labels": [
+    "郑州身高案例模板",
+    "郑州",
+    "年龄：",
+    "姓名：",
+    "管理后",
+    "管理前",
+    "姓名",
+    "初诊年龄",
+    "复诊年龄",
+    "年龄",
+    "测量身高"
+  ]
+}
