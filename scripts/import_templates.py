@@ -30,7 +30,10 @@ HEIGHTS = {
 COVERS = {
     # Saved Photoshop layer IDs remain stable when doctors are added/reordered.
     '武侯-科普封面': ('武侯 · 科普视频封面','西南儿童医院',['西南儿童医院','西南儿童','武侯','武侯医院'],37292,37313,37318,37317),
-    '南昌科普视频封面': ('南昌 · 科普视频封面','心智高儿童专科',['心智高儿童专科','心智高','南昌','南昌心智高'],36,44,52,50),
+    '南昌科普视频封面': ('南昌 / 南宁 · 科普视频封面','心智高儿童专科',[
+        '心智高儿童专科','心智高','南昌','南昌心智高','心智高南昌','南昌 心智高','心智高 南昌',
+        '南宁','南宁心智高','心智高南宁','南宁 心智高','心智高 南宁',
+    ],36,44,52,50),
 }
 
 
@@ -177,8 +180,15 @@ def cover_mapping(stem,document,types):
     texts=[field('title','封面标题','数值与小数点按原文照排，标题去除其他标点，按语义分为 2～3 行。白字为主，黄色只强调 1～2 个关键短语。',layers[title],types[str(title)],box(90,1490,900,285),max_lines=3),
            field('doctor','医生姓名','署名中的完整姓名，精确匹配内置照片。',layers[doctor],types[str(doctor)],box(210,704,106,270)),
            field('affiliation','医院或科室署名','完整医院或科室名称，保留原文，例如生长发育科门诊医生。',layers[affiliation],types[str(affiliation)],box(144,704,65,450))]
-    doctors=[dict(name=l['name'],layer_id=l['id']) for l in flatten(layers[group]['children'])
-             if l['kind'] in ('Pixel','Smart Object') and re.fullmatch(r'[\u4e00-\u9fff]{2,5}',l['name'])]
+    doctors = []
+    for layer in flatten(layers[group]['children']):
+        if layer['kind'] not in ('Pixel', 'Smart Object'):
+            continue
+        match = re.fullmatch(r'(?:(南昌|南宁)｜)?([\u4e00-\u9fff]{2,5})', layer['name'])
+        if match:
+            doctors.append(dict(campus=match[1], name=match[2], layer_id=layer['id']))
+    if stem == '南昌科普视频封面' and {d['campus'] for d in doctors} != {'南昌', '南宁'}:
+        raise ValueError('心智高封面的医生照片图层需按「南昌｜姓名」或「南宁｜姓名」命名，并包含两个院区。')
     mapping=Mapping.model_validate(dict(version=5,texts=texts,photos=[],notes='根据完整署名选择已有医生图层，仅显示指定医生。每条标题单独生成封面，共用末尾署名时使用同一医生；保留模板医院标识、栏目图案和原有版式。封面标题保留原文数值符号，以白字为主，黄色仅用于关键词强调。',
         video_cover=dict(hospital=hospital,aliases=aliases,doctor_group_id=group,doctors=doctors)))
     return name,mapping,{}

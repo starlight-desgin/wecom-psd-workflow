@@ -133,6 +133,7 @@ class AdminJobs {
     if (!task.ready || !Array.isArray(task.images) || (!hasResult && (!regularInput(path.join(folder,'request.txt')) ||
         !task.images.every(file=>under(folder,file) && regularInput(file))))) return '任务 '+label+' 的原素材不完整，请原发送人重新提交。';
     if (!this.queue.canAccept(task.key)) return '队列暂满，请稍后重试任务 '+label+'。';
+    const waiting = this.queue.willWait(task.key);
     if (!hasResult && fs.existsSync(path.join(folder,'result.json')))
       fs.copyFileSync(path.join(folder,'result.json'),path.join(commandDir,'previous-result.json'),fs.constants.COPYFILE_EXCL);
     // A failed result stays intact until the new attempt produces a valid answer.
@@ -143,7 +144,8 @@ class AdminJobs {
       retryQueuedAt:new Date().toISOString(),errorCode:null});
     this.enqueue(task,folder,null);
     this.health();
-    return '任务 '+label+' 已重新排队，'+(hasResult?'将复核已有成品并继续发送。':'将用原素材继续制作和检查。');
+    return '任务 '+label+(waiting?' 已重新排队，':' 已受理重试，')+
+      (hasResult?'将复核已有成品并继续发送。':'将用原素材继续制作和检查。');
   }
 }
 

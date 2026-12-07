@@ -3,8 +3,30 @@ const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
 const {spawn}=require('node:child_process');
-const {atomicJson,stateFile}=require('./runtime.cjs');
+const {atomicJson,atomicText,stateFile}=require('./runtime.cjs');
 const MODEL='gpt-6.1-terra', EFFORT='xhigh', SERVICE_TIER='fast';
+const allowedEfforts=new Set(['low','medium','high','xhigh']);
+const STDERR_LIMIT=4096;
+const stderrCategories=[
+  ['RATE_LIMIT',/\brate[ _-]limit(?:ed)?\b|\b429 too many requests\b/i],
+  ['AUTHENTICATION',/\b(?:401 unauthorized|403 forbidden|authentication failed|invalid.api.key)\b/i],
+  ['CONTEXT_LIMIT',/\b(?:context length exceeded|context window exceeded|maximum context length)\b/i],
+  ['SANDBOX',/\b(?:sandbox (?:denied|violation)|workspace write denied)\b/i],
+  ['NETWORK',/\b(?:ETIMEDOUT|ECONNREFUSED|ECONNRESET|connection (?:reset|refused)|request timed out)\b/i],
+  ['SERVICE_UNAVAILABLE',/\b(?:502 bad gateway|503 service unavailable|504 gateway timeout)\b/i],
+  ['FILESYSTEM',/\b(?:EACCES|EPERM|EBUSY|ENOSPC|permission denied|no space left)\b/i],
+  ['PANIC',/\bpanicked at\b|\bpanic:/i],
+];
+
+function stderrSummary(tail){
+  const found=new Set();
+  for(const line of tail.toString('utf8').split(/\r?\n/)){
+    if(!line.trim())continue;
+    const category=stderrCategories.find(([,pattern])=>pattern.test(line))?.[0];
+    found.add(category||'REDACTED');
+  }
+  return [...found];
+}
 
 // Desktop-launched Windows processes do not inherit the PATH that the Codex
 // app injects into its own terminals. Locate the locally installed CLI on
@@ -41,8 +63,18 @@ function localCapabilityOverrides(){
   return fs.existsSync(config)?capabilityOverrides(fs.readFileSync(config,'utf8')):[];
 }
 
-function codexArgs(folder,schema,result,images=[]) {
-  const args=['exec','--model',MODEL,'--config',`model_reasoning_effort="${EFFORT}"`,
+function effortForRoute({route,previous,adminRun,attempts,hasAdditionalInstructions,hasImages}) {
+  const override=process.env.WECOM_CODEX_EFFORT_OVERRIDE?.trim();
+  if(allowedEfforts.has(override))return override;
+  if(previous || adminRun || attempts!==1)return EFFORT;
+  if(route==='local_cover_review')return 'medium';
+  if((route==='height_fields' && !hasAdditionalInstructions) || (route==='cover' && !hasImages))return 'high';
+  return EFFORT;
+}
+
+function codexArgs(folder,schema,result,images=[],effort=EFFORT) {
+  if(!allowedEfforts.has(effort))throw Error('INVALID_REASONING_EFFORT');
+  const args=['exec','--model',MODEL,'--config',`model_reasoning_effort="${effort}"`,
     '--config',`service_tier="${SERVICE_TIER}"`,
     '--skip-git-repo-check','--sandbox','workspace-write','--cd',folder,
     '--json','--output-schema',schema,'-o',result,...localCapabilityOverrides()];
@@ -61,19 +93,21 @@ function killTree(child) {
   } else child.kill('SIGKILL');
 }
 async function runCodex({folder,schema,result,images,prompt,timeoutMs=12*60*1000,onProgress=()=>{},signal,
-  route='template',spawnImpl=spawn, killImpl=killTree}) {
+  route='template',effort=EFFORT,spawnImpl=spawn, killImpl=killTree}) {
   if(signal?.aborted)throw Error('JOB_CANCELLED');
+  const args=codexArgs(folder,schema,result,images,effort);
   const runFile=stateFile(folder,'run.json');
   fs.mkdirSync(path.dirname(runFile),{recursive:true});
-  const run={model:MODEL,reasoningEffort:EFFORT,requestedServiceTier:SERVICE_TIER,route,
+  const run={model:MODEL,reasoningEffort:effort,requestedServiceTier:SERVICE_TIER,route,
     promptChars:prompt.length,attachedImages:images?.length||0,startedAt:new Date().toISOString(),status:'starting'};
   atomicJson(runFile,run);
   await new Promise((resolve,reject)=>{
     const executable=resolveCodex();
-    const child=spawnImpl(executable,codexArgs(folder,schema,result,images),{
+    const child=spawnImpl(executable,args,{
       cwd:folder,stdio:['pipe','pipe','pipe'],windowsHide:true,env:childEnvironment()});
     run.pid=child.pid || null;run.status=child.pid?'running':'starting';atomicJson(runFile,run);
     let timedOut=false,cancelled=false,buffer='',completed=0,settled=false;
+    let stderrBytes=0,stderrTail=Buffer.alloc(0);
     const timer=setTimeout(()=>{if(!cancelled)timedOut=true;killImpl(child);},timeoutMs);
     const cancel=()=>{
       if(settled || timedOut || cancelled)return;
@@ -84,14 +118,25 @@ async function runCodex({folder,schema,result,images,prompt,timeoutMs=12*60*1000
       if(settled)return;settled=true;clearTimeout(timer);
       if(buffer)recordEvent(buffer);
       signal?.removeEventListener('abort',cancel);
+      const summaries=stderrSummary(stderrTail);
+      const failure=cancelled?'JOB_CANCELLED':timedOut?'CODEX_TIMEOUT':error?.code==='ENOENT'?'CODEX_NOT_FOUND':
+        error || code!==0?'CODEX_FAILED':!fs.existsSync(result)?'CODEX_NO_RESULT':null;
       Object.assign(run,{finishedAt:new Date().toISOString(),exitCode:code??null,
-        status:cancelled?'cancelled':timedOut?'timed_out':error||code!==0?'failed':'completed',
-        errorCode:error && ['ENOENT','EACCES','EPERM','E2BIG'].includes(error.code)?error.code:null});
-      atomicJson(runFile,run);
-      if(cancelled)reject(Error('JOB_CANCELLED'));
-      else if(timedOut)reject(Error('CODEX_TIMEOUT'));
-      else if(error?.code==='ENOENT')reject(Error('CODEX_NOT_FOUND'));
-      else if(error||code!==0)reject(Error('CODEX_FAILED'));else resolve();
+        status:cancelled?'cancelled':timedOut?'timed_out':failure?'failed':'completed',
+        errorCode:error && ['ENOENT','EACCES','EPERM','E2BIG'].includes(error.code)?error.code:null,
+        errorCategory:failure==='CODEX_FAILED'?(summaries.find(item=>item!=='REDACTED')||failure):failure,
+        stderrBytes,stderrCaptured:false});
+      if(failure && stderrBytes){
+        // CLI stderr can echo commands, group text, paths and secrets. Persist
+        // only fixed labels derived from its bounded tail, never arbitrary text.
+        const lines=summaries.map(item=>item==='REDACTED'?'[已脱敏]':item);
+        try{
+          atomicText(stateFile(folder,'codex_stderr.log'),lines.join('\n')+'\n');
+          run.stderrCaptured=true;
+        }catch{}
+      }
+      try{atomicJson(runFile,run);}catch(writeError){reject(writeError);return;}
+      if(failure)reject(Error(failure));else resolve();
     };
     // Persist lifecycle metadata only. Do not copy group content, model reasoning,
     // image URLs or API credentials into service logs.
@@ -115,11 +160,15 @@ async function runCodex({folder,schema,result,images,prompt,timeoutMs=12*60*1000
       const lines=buffer.split('\n');buffer=lines.pop();if(buffer.length>1024*1024)buffer='';
       for(const line of lines)recordEvent(line);
     });
-    child.stderr.on('data',()=>{});
+    child.stderr.on('data',chunk=>{
+      if(!Buffer.isBuffer(chunk))chunk=Buffer.from(chunk);
+      stderrBytes+=chunk.length;
+      stderrTail=chunk.length>=STDERR_LIMIT?Buffer.from(chunk.subarray(-STDERR_LIMIT)):
+        Buffer.concat([stderrTail.subarray(Math.max(0,stderrTail.length+chunk.length-STDERR_LIMIT)),chunk]);
+    });
     child.stdin.on('error',()=>{});
     child.on('error',error=>done(error,null));child.on('close',code=>done(null,code));
     child.stdin.end(prompt);
   });
-  if(!fs.existsSync(result))throw Error('CODEX_NO_RESULT');
 }
-module.exports={MODEL,EFFORT,SERVICE_TIER,resolveCodex,codexArgs,capabilityOverrides,childEnvironment,runCodex,killTree};
+module.exports={MODEL,EFFORT,SERVICE_TIER,effortForRoute,resolveCodex,codexArgs,capabilityOverrides,childEnvironment,runCodex,killTree};

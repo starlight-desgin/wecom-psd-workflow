@@ -8,7 +8,7 @@ const {collectMaterials}=require('../scripts/wecom_bridge/intake.cjs');
 const {SerialQueue,atomicJson,readJson,stateFile,status,recoveryAction}=require('../scripts/wecom_bridge/runtime.cjs');
 const {deliver}=require('../scripts/wecom_bridge/delivery.cjs');
 const {publicAddress,safeUrl,outputFiles,verifyImages}=require('../scripts/wecom_bridge/safe_media.cjs');
-const {resolveCodex,codexArgs,capabilityOverrides,childEnvironment,runCodex}=require('../scripts/wecom_bridge/codex_runner.cjs');
+const {resolveCodex,codexArgs,effortForRoute,capabilityOverrides,childEnvironment,runCodex}=require('../scripts/wecom_bridge/codex_runner.cjs');
 const {chooseContext,quotedJob}=require('../scripts/wecom_bridge/conversations.cjs');
 
 function temp(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wecom-audit-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;}
@@ -52,6 +52,36 @@ test('一个任务失败不阻塞后续，单人和总体队列有上限',async(
   assert.throws(()=>q.add('c',async()=>{}),/QUEUE_FULL/);
   release();await caught;await second;
   assert.deepEqual(order,[1,2]);assert.equal(q.pending,0);assert.equal(q.counts.size,0);
+});
+test('按发送人 FIFO 并行，取消排队项立即释放名额，drain 等待所有任务',async()=>{
+  const q=new SerialQueue({concurrency:2,limit:5,perSender:3}),order=[],gates=new Map();
+  function add(key,id){
+    const gate=new Promise(resolve=>gates.set(id,resolve));
+    return q.add(key,()=>{order.push(id);return gate;},id);
+  }
+  assert.equal(q.willWait('a'),false);
+  const a1=add('a','a1'),a2=add('a','a2'),a3=add('a','a3');
+  assert.equal(q.willWait('a'),true);assert.equal(q.willWait('b'),false);
+  assert.equal(q.canAccept('a'),false);
+  const b1=add('b','b1'),c1=add('c','c1');
+  assert.equal(q.willWait('d'),true);assert.equal(q.canAccept('d'),false);
+  assert.equal(q.cancelWaiting('a1'),false);
+  assert.equal(q.cancelWaiting('a2'),true);await a2;
+  assert.equal(q.canAccept('d'),true);assert.equal(q.canAccept('a'),true);
+  assert.deepEqual(order,['a1','b1']);
+  let idle=false;
+  const drained=q.drain().then(()=>{idle=true;});
+  const a4=add('a','a4');
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  gates.get('b1')();await b1;await tick();
+  assert.deepEqual(order,['a1','b1','c1']);assert.equal(idle,false);
+  gates.get('a1')();await a1;await tick();
+  assert.deepEqual(order,['a1','b1','c1','a3']);assert.equal(idle,false);
+  gates.get('a3')();await a3;await tick();
+  assert.deepEqual(order,['a1','b1','c1','a3','a4']);
+  gates.get('c1')();await c1;assert.equal(idle,false);
+  gates.get('a4')();await a4;await drained;
+  assert.equal(idle,true);assert.equal(q.pending,0);assert.equal(q.jobs.size,0);
 });
 test('恢复已排队/处理中任务，发送中的任务保留为待核查',()=>{
   assert.equal(recoveryAction('queued',false),'process');assert.equal(recoveryAction('processing',true),'deliver');
@@ -137,14 +167,36 @@ test('真实解码检查拒绝伪装 JPG',async t=>{
   const folder=temp(t),file=path.join(folder,'fake.jpg');fs.writeFileSync(file,Buffer.from([255,216,255,0]));
   await assert.rejects(()=>verifyImages([file]),/INVALID_IMAGE_DATA/);
 });
-test('固定Terra极高推理并请求加速，写入范围是任务目录，图片参数正确终止，子进程无企微环境密钥',()=>{
+test('Terra 默认极高推理并请求加速，保留任务沙箱和隔离的子进程环境',()=>{
   const args=codexArgs('task','schema','result',['img1','img2']);
   assert.equal(args[args.indexOf('--model')+1],'gpt-6.1-terra');
   assert.ok(args.includes('model_reasoning_effort="xhigh"'));assert.ok(args.includes('service_tier="fast"'));assert.equal(args[args.indexOf('--cd')+1],'task');
+  assert.equal(args[args.indexOf('--sandbox')+1],'workspace-write');
   assert.deepEqual(args.slice(-6),['-i','img1','-i','img2','--','-']);
   assert.deepEqual(childEnvironment({PATH:'ok',WECOM_CLI_ACCESS_TOKEN:'secret',BOT_SECRET:'secret'}),{PATH:'ok'});
   assert.deepEqual(capabilityOverrides('[mcp_servers.photoshop]\ncommand="x"\n[mcp_servers.photoshop.env]\nsecret="y"\n[plugins."gmail@openai-curated"]\nenabled=true'),
     ['--config','mcp_servers.photoshop.enabled=false','--config','plugins."gmail@openai-curated".enabled=false']);
+});
+test('常规路由分档，复杂、引用和重试用 xhigh，合法环境值可覆盖任一路由',t=>{
+  const key='WECOM_CODEX_EFFORT_OVERRIDE',before=process.env[key];
+  t.after(()=>{if(before===undefined)delete process.env[key];else process.env[key]=before;});
+  delete process.env[key];
+  const effort=options=>effortForRoute({attempts:1,...options});
+  assert.equal(effort({route:'local_cover_review'}),'medium');
+  assert.equal(effort({route:'height_fields'}),'high');
+  assert.equal(effort({route:'cover'}),'high');
+  for(const options of [
+    {route:'height_fields',hasAdditionalInstructions:true},{route:'cover',hasImages:true},
+    {route:'height'},{route:'template'},{route:'photo_privacy'},{route:'cover',previous:'a'},
+    {route:'local_cover_review',attempts:2},{route:'height_fields',adminRun:'a'},{route:'height_fields',attempts:2},
+  ])assert.equal(effort(options),'xhigh');
+  for(const value of ['low','medium','high','xhigh']){
+    process.env[key]=value;assert.equal(effort({route:'photo_privacy',attempts:2}),value);
+  }
+  process.env[key]='unsupported';
+  assert.equal(effort({route:'local_cover_review'}),'medium');
+  process.env[key]='low';
+  assert.ok(codexArgs('task','schema','result').includes('model_reasoning_effort="xhigh"'));
 });
 test('桌面启动且 PATH 没有 Codex 时，自动查找最新版本，更新后重新定位',t=>{
   const local=temp(t), bin=path.join(local,'OpenAI','Codex','bin');
@@ -169,8 +221,10 @@ test('找不到启动程序时保留不含敏感信息的错误代码',async t=>
 test('按 CLI 的完成事件记录本次输入 缓存和输出 不把工具正文写进运行记录',async t=>{
   const folder=temp(t),result=path.join(folder,'result.json'),child=new EventEmitter();
   child.stdin=new PassThrough();child.stdout=new PassThrough();child.stderr=new PassThrough();
-  const job=runCodex({folder,result,schema:'schema',images:[],prompt:'测试',route:'height_fields',
-    spawnImpl:()=>child,timeoutMs:1000});
+  const job=runCodex({folder,result,schema:'schema',images:[],prompt:'测试',route:'height_fields',effort:'high',
+    spawnImpl:(_executable,args)=>{
+      assert.ok(args.includes('model_reasoning_effort="high"'));return child;
+    },timeoutMs:1000});
   const line=JSON.stringify({type:'turn.completed',usage:{input_tokens:110,cached_input_tokens:70,output_tokens:8,private:'discard'}});
   child.stdout.write('{"type":"item.completed","item":{"text":"private text"}}\n');
   child.stdout.write(line.slice(0,20));child.stdout.write(line.slice(20)+'\n');
@@ -178,7 +232,8 @@ test('按 CLI 的完成事件记录本次输入 缓存和输出 不把工具正�
   atomicJson(result,{});child.emit('close',0);await job;
   const run=readJson(path.join(folder,'run.json'));
   assert.deepEqual(run.usage,{input_tokens:122,cached_input_tokens:70,output_tokens:12});
-  assert.equal(run.route,'height_fields');assert.equal(run.attachedImages,0);assert.equal(run.promptChars,2);
+  assert.equal(run.route,'height_fields');assert.equal(run.reasoningEffort,'high');
+  assert.equal(run.attachedImages,0);assert.equal(run.promptChars,2);
   assert.doesNotMatch(JSON.stringify(run),/private|discard|测试/);
 });
 test('Codex超时会终止子进程并保存超时状态',async t=>{
@@ -187,4 +242,33 @@ test('Codex超时会终止子进程并保存超时状态',async t=>{
   await assert.rejects(runCodex({folder,schema:'s',result:'r',images:[],prompt:'test',timeoutMs:15,
     spawnImpl:()=>child,killImpl:()=>{killed=true;child.emit('close',1);}}),/CODEX_TIMEOUT/);
   assert.equal(killed,true);assert.equal(readJson(path.join(folder,'run.json')).status,'timed_out');
+});
+
+test('Codex 保存最后 4KB 的失败分类，日志不含路径、环境、凭据或群消息',async t=>{
+  const folder=temp(t),result=path.join(folder,'result.json'),child=new EventEmitter();
+  Object.assign(child,{stdin:new PassThrough(),stdout:new PassThrough(),stderr:new PassThrough()});
+  const job=runCodex({folder,result,schema:'schema',images:[],prompt:'保密的群文案',spawnImpl:()=>child});
+  const start='invalid API key\n'+'x'.repeat(5000);
+  const end='\n429 Too Many Requests https://fixture.private/?key=secret\nD:\\private\\file OPENAI_API_KEY=token\n保密的群文案\n';
+  child.stderr.write(start);child.stderr.write(end);child.emit('close',1);
+  await assert.rejects(job,/CODEX_FAILED/);
+  const run=readJson(path.join(folder,'run.json')),log=fs.readFileSync(path.join(folder,'codex_stderr.log'),'utf8');
+  assert.equal(run.stderrBytes,Buffer.byteLength(start+end));
+  assert.equal(run.errorCategory,'RATE_LIMIT');assert.equal(run.stderrCaptured,true);
+  assert.match(log,/RATE_LIMIT/);assert.match(log,/已脱敏/);assert.doesNotMatch(log,/AUTHENTICATION|private|secret|token|OPENAI_API_KEY|群文案/);
+});
+
+test('Codex 正常退出却没有清单时记录 CODEX_NO_RESULT，成功时只记录 stderr 字节数',async t=>{
+  for(const hasResult of [false,true]){
+    const folder=temp(t),result=path.join(folder,'result.json'),child=new EventEmitter();
+    Object.assign(child,{stdin:new PassThrough(),stdout:new PassThrough(),stderr:new PassThrough()});
+    const job=runCodex({folder,result,schema:'schema',images:[],prompt:'fixture',spawnImpl:()=>child});
+    if(hasResult)atomicJson(result,{});
+    child.stderr.write('test');child.emit('close',0);
+    if(hasResult)await job;else await assert.rejects(job,/CODEX_NO_RESULT/);
+    const run=readJson(path.join(folder,'run.json'));
+    assert.equal(run.stderrBytes,4);assert.equal(run.status,hasResult?'completed':'failed');
+    assert.equal(run.errorCategory,hasResult?null:'CODEX_NO_RESULT');
+    assert.equal(fs.existsSync(path.join(folder,'codex_stderr.log')),!hasResult);
+  }
 });

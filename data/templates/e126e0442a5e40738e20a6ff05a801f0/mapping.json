@@ -5,7 +5,7 @@
       "key": "title",
       "label": "封面标题",
       "description": "数值与小数点按原文照排，标题去除其他标点，按语义分为 2～3 行。白字为主，黄色只强调 1～2 个关键短语。",
-      "layer_id": 18,
+      "layer_id": 46,
       "rect": {
         "x": 90.0,
         "y": 1490.0,
@@ -24,7 +24,7 @@
       "key": "doctor",
       "label": "医生姓名",
       "description": "署名中的完整姓名，精确匹配内置照片。",
-      "layer_id": 23,
+      "layer_id": 51,
       "rect": {
         "x": 210.0,
         "y": 704.0,
@@ -43,7 +43,7 @@
       "key": "affiliation",
       "label": "医院或科室署名",
       "description": "完整医院或科室名称，保留原文，例如生长发育科门诊医生。",
-      "layer_id": 22,
+      "layer_id": 50,
       "rect": {
         "x": 144.0,
         "y": 704.0,
@@ -70,21 +70,102 @@
       "心智高儿童专科",
       "心智高",
       "南昌",
-      "南昌心智高"
+      "南昌心智高",
+      "心智高南昌",
+      "南昌 心智高",
+      "心智高 南昌",
+      "南宁",
+      "南宁心智高",
+      "心智高南宁",
+      "南宁 心智高",
+      "心智高 南宁"
     ],
-    "doctor_group_id": 12,
+    "doctor_group_id": 40,
     "doctors": [
       {
         "name": "王海浪",
-        "layer_id": 11
+        "layer_id": 39,
+        "campus": "南昌"
       },
       {
         "name": "马春伟",
-        "layer_id": 10
+        "layer_id": 38,
+        "campus": "南昌"
       },
       {
         "name": "陈聪",
-        "layer_id": 9
+        "layer_id": 37,
+        "campus": "南昌"
+      },
+      {
+        "name": "胡其金",
+        "layer_id": 36,
+        "campus": "南昌"
+      },
+      {
+        "name": "赵业华",
+        "layer_id": 34,
+        "campus": "南昌"
+      },
+      {
+        "name": "陈会平",
+        "layer_id": 32,
+        "campus": "南昌"
+      },
+      {
+        "name": "徐晶",
+        "layer_id": 30,
+        "campus": "南昌"
+      },
+      {
+        "name": "陈秀花",
+        "layer_id": 28,
+        "campus": "南宁"
+      },
+      {
+        "name": "谷鸿昌",
+        "layer_id": 26,
+        "campus": "南宁"
+      },
+      {
+        "name": "梁家富",
+        "layer_id": 24,
+        "campus": "南宁"
+      },
+      {
+        "name": "杨仲彬",
+        "layer_id": 22,
+        "campus": "南宁"
+      },
+      {
+        "name": "关振兴",
+        "layer_id": 20,
+        "campus": "南宁"
+      },
+      {
+        "name": "胡金娥",
+        "layer_id": 18,
+        "campus": "南宁"
+      },
+      {
+        "name": "惠小艳",
+        "layer_id": 16,
+        "campus": "南宁"
+      },
+      {
+        "name": "王陈金",
+        "layer_id": 14,
+        "campus": "南宁"
+      },
+      {
+        "name": "张永强",
+        "layer_id": 12,
+        "campus": "南宁"
+      },
+      {
+        "name": "梁艺晖",
+        "layer_id": 10,
+        "campus": "南宁"
       }
     ],
     "title_field": "title",

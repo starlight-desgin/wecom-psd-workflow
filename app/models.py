@@ -80,6 +80,11 @@ class HeightComparison(StrictModel):
 class DoctorLayer(StrictModel):
     name: str = Field(min_length=2, max_length=30)
     layer_id: int = Field(gt=0)
+    campus: Literal['南昌', '南宁'] | None = None
+
+    @property
+    def layer_name(self) -> str:
+        return f'{self.campus}｜{self.name}' if self.campus else self.name
 
 
 class VideoCover(StrictModel):
@@ -90,6 +95,11 @@ class VideoCover(StrictModel):
     title_field: str = 'title'
     doctor_field: str = 'doctor'
     affiliation_field: str = 'affiliation'
+
+    def doctors_for(self, campus: str) -> list[DoctorLayer]:
+        if campus not in self.aliases:
+            return []
+        return [doctor for doctor in self.doctors if doctor.campus in (None, campus)]
 
 
 class Mapping(StrictModel):
@@ -125,6 +135,6 @@ class Mapping(StrictModel):
                 raise ValueError('科普封面使用内置医生图层，不能同时配置身高照片。')
             if len({c.title_field,c.doctor_field,c.affiliation_field}) != 3 or not {c.title_field,c.doctor_field,c.affiliation_field} <= {t.key for t in self.texts}:
                 raise ValueError('科普封面的标题、医生和署名必须对应三个不同文字字段。')
-            if len({d.name for d in c.doctors}) != len(c.doctors) or len({d.layer_id for d in c.doctors}) != len(c.doctors):
-                raise ValueError('科普封面的医生姓名和图层不能重复。')
+            if len({(d.campus, d.name) for d in c.doctors}) != len(c.doctors) or len({d.layer_id for d in c.doctors}) != len(c.doctors):
+                raise ValueError('科普封面的同院区医生姓名和图层不能重复。')
         return self

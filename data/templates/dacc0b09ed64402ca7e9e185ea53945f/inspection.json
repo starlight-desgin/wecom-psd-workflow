@@ -1,0 +1,1394 @@
+{
+  "activeLayer": 57,
+  "canRedo": false,
+  "canUndo": false,
+  "channels": {
+    "alpha": [],
+    "colors": [
+      {
+        "name": "Red",
+        "visible": true
+      },
+      {
+        "name": "Green",
+        "visible": true
+      },
+      {
+        "name": "Blue",
+        "visible": true
+      }
+    ],
+    "composite": "RGB",
+    "compositeVisible": true,
+    "layerMaskView": null,
+    "quickMask": null,
+    "target": {
+      "kind": "composite"
+    }
+  },
+  "depth": 8,
+  "hasSelection": false,
+  "height": 2164,
+  "history": [
+    "Open"
+  ],
+  "isolatedLayers": [],
+  "lastAppliedComp": null,
+  "layerComps": [],
+  "layerMaskView": null,
+  "layers": [
+    {
+      "artboard": {
+        "background": "white",
+        "preset": "",
+        "rect": [
+          0,
+          0,
+          1448,
+          2164
+        ]
+      },
+      "blend": "Normal",
+      "bounds": null,
+      "children": [
+        {
+          "blend": "Normal",
+          "bounds": [
+            194,
+            326,
+            120,
+            160
+          ],
+          "clipped": false,
+          "fill": 1.0,
+          "hasMask": false,
+          "id": 56,
+          "kind": "Smart Object",
+          "labelColor": "none",
+          "linkGroup": null,
+          "name": "拿着日历本 拷贝",
+          "opacity": 1.0,
+          "selected": false,
+          "smartFilters": [],
+          "smartFiltersEnabled": true,
+          "smartSource": {
+            "kind": "linked",
+            "path": "63f1a248-d2c9-b34a-a972-415102b8b015"
+          },
+          "visible": true,
+          "native_id": 30240
+        },
+        {
+          "blend": "Pass Through",
+          "bounds": null,
+          "children": [
+            {
+              "blend": "Pass Through",
+              "bounds": null,
+              "children": [
+                {
+                  "blend": "Normal",
+                  "bounds": [
+                    336,
+                    535,
+                    68,
+                    46
+                  ],
+                  "clipped": false,
+                  "effects": {
+                    "enabled": true,
+                    "items": [
+                      {
+                        "enabled": true,
+                        "kind": "Color Overlay"
+                      }
+                    ]
+                  },
+                  "fill": 1.0,
+                  "hasMask": false,
+                  "id": 52,
+                  "kind": "Smart Object",
+                  "labelColor": "none",
+                  "linkGroup": null,
+                  "name": "751b75c44d409438805ce755283ec9bef11f7a0f27b3-izSKkL",
+                  "opacity": 1.0,
+                  "selected": false,
+                  "smartFilters": [],
+                  "smartFiltersEnabled": true,
+                  "smartSource": {
+                    "kind": "linked",
+                    "path": "c9e1d0b8-ad6e-9541-8f17-5c394916974f"
+                  },
+                  "visible": true,
+                  "native_id": 27227
+                },
+                {
+                  "blend": "Normal",
+                  "bounds": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "clipped": false,
+                  "fill": 1.0,
+                  "hasMask": false,
+                  "id": 50,
+                  "kind": "Type",
+                  "labelColor": "none",
+                  "linkGroup": null,
+                  "name": "图层 885",
+                  "opacity": 1.0,
+                  "selected": false,
+                  "text": {
+                    "font": "Source Han Sans CN",
+                    "sizePt": 36.52288818359375,
+                    "text": ""
+                  },
+                  "visible": true,
+                  "native_id": 38106
+                },
+                {
+                  "blend": "Normal",
+                  "bounds": [
+                    470,
+                    538,
+                    663,
+                    40
+                  ],
+                  "clipped": false,
+                  "fill": 1.0,
+                  "hasMask": false,
+                  "id": 49,
+                  "kind": "Type",
+                  "labelColor": "none",
+                  "linkGroup": null,
+                  "name": "姓名：小城    初诊年龄：11岁6个月",
+                  "opacity": 1.0,
+                  "selected": false,
+                  "text": {
+                    "font": "Source Han Sans CN",
+                    "sizePt": 36.52288818359375,
+                    "text": "姓名：小城    初诊年龄：11岁6个月"
+                  },
+                  "visible": true,
+                  "native_id": 27225
+                }
+              ],
+              "clipped": false,
+              "expanded": true,
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 53,
+              "kind": "Group",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "组 32",
+              "opacity": 1.0,
+              "selected": false,
+              "visible": true,
+              "native_id": 27228
+            },
+            {
+              "blend": "Normal",
+              "bounds": [
+                215,
+                511,
+                1018,
+                93
+              ],
+              "clipped": false,
+              "effects": {
+                "enabled": true,
+                "items": [
+                  {
+                    "enabled": true,
+                    "kind": "Drop Shadow"
+                  }
+                ]
+              },
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 48,
+              "kind": "Shape",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "矩形 7 拷贝",
+              "opacity": 1.0,
+              "selected": false,
+              "visible": true,
+              "native_id": 27223
+            }
+          ],
+          "clipped": false,
+          "expanded": true,
+          "fill": 1.0,
+          "hasMask": false,
+          "id": 54,
+          "kind": "Group",
+          "labelColor": "none",
+          "linkGroup": null,
+          "name": "信息",
+          "opacity": 1.0,
+          "selected": false,
+          "visible": true,
+          "native_id": 27229
+        },
+        {
+          "blend": "Pass Through",
+          "bounds": null,
+          "children": [
+            {
+              "blend": "Pass Through",
+              "bounds": null,
+              "children": [
+                {
+                  "blend": "Normal",
+                  "bounds": [
+                    744,
+                    623,
+                    121,
+                    73
+                  ],
+                  "clipped": false,
+                  "fill": 1.0,
+                  "hasMask": false,
+                  "id": 45,
+                  "kind": "Shape",
+                  "labelColor": "none",
+                  "linkGroup": null,
+                  "name": "矩形 3 拷贝 8",
+                  "opacity": 0.0,
+                  "selected": false,
+                  "visible": true,
+                  "native_id": 27249
+                },
+                {
+                  "blend": "Normal",
+                  "bounds": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "clipped": false,
+                  "fill": 1.0,
+                  "hasMask": false,
+                  "id": 44,
+                  "kind": "Type",
+                  "labelColor": "none",
+                  "linkGroup": null,
+                  "name": "图层 23",
+                  "opacity": 1.0,
+                  "selected": false,
+                  "text": {
+                    "font": "Source Han Sans CN",
+                    "sizePt": 8.271160125732422,
+                    "text": ""
+                  },
+                  "visible": true,
+                  "native_id": 27248
+                },
+                {
+                  "blend": "Pass Through",
+                  "bounds": null,
+                  "children": [
+                    {
+                      "blend": "Pass Through",
+                      "bounds": null,
+                      "children": [
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            954,
+                            1709,
+                            200,
+                            65
+                          ],
+                          "clipped": false,
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 41,
+                          "kind": "Type",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": "管理后",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "text": {
+                            "font": "Source Han Sans CN",
+                            "sizePt": 44.0,
+                            "text": "管理后"
+                          },
+                          "visible": true,
+                          "native_id": 27245
+                        },
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            1002,
+                            1901,
+                            255,
+                            49
+                          ],
+                          "clipped": false,
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 40,
+                          "kind": "Type",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": "137.8cm",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "text": {
+                            "font": "Source Han Sans CN",
+                            "sizePt": 16.330320358276367,
+                            "text": "137.8cm"
+                          },
+                          "visible": true,
+                          "native_id": 28036
+                        },
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            835,
+                            1893,
+                            146,
+                            60
+                          ],
+                          "clipped": false,
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 39,
+                          "kind": "Type",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": "身高：",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "text": {
+                            "font": "Source Han Sans CN",
+                            "sizePt": 16.330320358276367,
+                            "text": "身高："
+                          },
+                          "visible": true,
+                          "native_id": 27254
+                        },
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            884,
+                            1828,
+                            335,
+                            44
+                          ],
+                          "clipped": false,
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 38,
+                          "kind": "Type",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": "2026年10月11日",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "text": {
+                            "font": "Source Han Sans CN",
+                            "sizePt": 12.0,
+                            "text": "2026年10月11日"
+                          },
+                          "visible": true,
+                          "native_id": 27244
+                        },
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            857,
+                            1678,
+                            395,
+                            127
+                          ],
+                          "clipped": false,
+                          "effects": {
+                            "enabled": true,
+                            "items": [
+                              {
+                                "enabled": true,
+                                "kind": "Gradient Overlay"
+                              }
+                            ]
+                          },
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 37,
+                          "kind": "Shape",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": "矩形 7",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "visible": true,
+                          "native_id": 27243
+                        }
+                      ],
+                      "clipped": false,
+                      "expanded": true,
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 42,
+                      "kind": "Group",
+                      "labelColor": "none",
+                      "linkGroup": null,
+                      "name": "组 15",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 27246
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        859,
+                        1002,
+                        173,
+                        5
+                      ],
+                      "clipped": false,
+                      "effects": {
+                        "enabled": true,
+                        "items": [
+                          {
+                            "enabled": true,
+                            "kind": "Stroke"
+                          }
+                        ]
+                      },
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 36,
+                      "kind": "Shape",
+                      "labelColor": "none",
+                      "linkGroup": 22,
+                      "name": "矩形 2 拷贝",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 27241
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "clipped": false,
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 35,
+                      "kind": "Type",
+                      "labelColor": "none",
+                      "linkGroup": null,
+                      "name": "图层 703",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "text": {
+                        "font": "Adobe Heiti Std",
+                        "sizePt": 20.080270767211914,
+                        "text": ""
+                      },
+                      "visible": true,
+                      "native_id": 28064
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        865,
+                        963,
+                        160,
+                        29
+                      ],
+                      "clipped": false,
+                      "effects": {
+                        "enabled": true,
+                        "items": [
+                          {
+                            "enabled": true,
+                            "kind": "Stroke"
+                          }
+                        ]
+                      },
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 34,
+                      "kind": "Type",
+                      "labelColor": "none",
+                      "linkGroup": 22,
+                      "name": "137.8cm",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "text": {
+                        "font": "Source Han Sans CN",
+                        "sizePt": 20.080270767211914,
+                        "text": "137.8cm"
+                      },
+                      "visible": true,
+                      "native_id": 27240
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        630,
+                        650,
+                        847,
+                        1129
+                      ],
+                      "clipped": true,
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 33,
+                      "kind": "Pixel",
+                      "labelColor": "none",
+                      "linkGroup": null,
+                      "name": "小城_管理后_2026-10-11_原始照片",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 2
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        746,
+                        651,
+                        615,
+                        1092
+                      ],
+                      "clipped": false,
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 32,
+                      "kind": "Shape",
+                      "labelColor": "none",
+                      "linkGroup": null,
+                      "name": "矩形 3 拷贝 2",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 27238
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        734,
+                        638,
+                        638,
+                        1345
+                      ],
+                      "clipped": false,
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 31,
+                      "kind": "Shape",
+                      "labelColor": "none",
+                      "linkGroup": null,
+                      "name": "矩形 3",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 27237
+                    }
+                  ],
+                  "clipped": false,
+                  "expanded": true,
+                  "fill": 1.0,
+                  "hasMask": false,
+                  "id": 43,
+                  "kind": "Group",
+                  "labelColor": "none",
+                  "linkGroup": null,
+                  "name": "组 1",
+                  "opacity": 1.0,
+                  "selected": false,
+                  "visible": true,
+                  "native_id": 27247
+                }
+              ],
+              "clipped": false,
+              "expanded": true,
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 46,
+              "kind": "Group",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "案例",
+              "opacity": 1.0,
+              "selected": false,
+              "visible": true,
+              "native_id": 27250
+            },
+            {
+              "blend": "Pass Through",
+              "bounds": null,
+              "children": [
+                {
+                  "blend": "Normal",
+                  "bounds": [
+                    86,
+                    623,
+                    121,
+                    73
+                  ],
+                  "clipped": false,
+                  "fill": 1.0,
+                  "hasMask": false,
+                  "id": 29,
+                  "kind": "Shape",
+                  "labelColor": "none",
+                  "linkGroup": null,
+                  "name": "矩形 3 拷贝 8",
+                  "opacity": 0.0,
+                  "selected": false,
+                  "visible": true,
+                  "native_id": 27215
+                },
+                {
+                  "blend": "Normal",
+                  "bounds": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "clipped": false,
+                  "fill": 1.0,
+                  "hasMask": false,
+                  "id": 28,
+                  "kind": "Type",
+                  "labelColor": "none",
+                  "linkGroup": null,
+                  "name": "图层 23",
+                  "opacity": 1.0,
+                  "selected": false,
+                  "text": {
+                    "font": "Source Han Sans CN",
+                    "sizePt": 8.271160125732422,
+                    "text": ""
+                  },
+                  "visible": true,
+                  "native_id": 27214
+                },
+                {
+                  "blend": "Pass Through",
+                  "bounds": null,
+                  "children": [
+                    {
+                      "blend": "Pass Through",
+                      "bounds": null,
+                      "children": [
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            297,
+                            1709,
+                            199,
+                            65
+                          ],
+                          "clipped": false,
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 25,
+                          "kind": "Type",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": "管理前",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "text": {
+                            "font": "Source Han Sans CN",
+                            "sizePt": 44.0,
+                            "text": "管理前"
+                          },
+                          "visible": true,
+                          "native_id": 27231
+                        },
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            385,
+                            1903,
+                            198,
+                            49
+                          ],
+                          "clipped": false,
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 24,
+                          "kind": "Type",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": "133cm",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "text": {
+                            "font": "Source Han Sans CN",
+                            "sizePt": 16.330320358276367,
+                            "text": "133cm"
+                          },
+                          "visible": true,
+                          "native_id": 28035
+                        },
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            195,
+                            1896,
+                            144,
+                            58
+                          ],
+                          "clipped": false,
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 23,
+                          "kind": "Type",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": " 身高：",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "text": {
+                            "font": "Alibaba",
+                            "sizePt": 16.330320358276367,
+                            "text": " 身高："
+                          },
+                          "visible": true,
+                          "native_id": 27253
+                        },
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            239,
+                            1825,
+                            309,
+                            44
+                          ],
+                          "clipped": false,
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 22,
+                          "kind": "Type",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": "2026年6月21日",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "text": {
+                            "font": "Source Han Sans CN",
+                            "sizePt": 12.0,
+                            "text": "2026年6月21日"
+                          },
+                          "visible": true,
+                          "native_id": 27232
+                        },
+                        {
+                          "blend": "Normal",
+                          "bounds": [
+                            198,
+                            1678,
+                            395,
+                            127
+                          ],
+                          "clipped": false,
+                          "fill": 1.0,
+                          "hasMask": false,
+                          "id": 21,
+                          "kind": "Shape",
+                          "labelColor": "none",
+                          "linkGroup": null,
+                          "name": "矩形 7",
+                          "opacity": 1.0,
+                          "selected": false,
+                          "visible": true,
+                          "native_id": 27230
+                        }
+                      ],
+                      "clipped": false,
+                      "expanded": true,
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 26,
+                      "kind": "Group",
+                      "labelColor": "none",
+                      "linkGroup": null,
+                      "name": "组 15",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 27212
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        180,
+                        1032,
+                        179,
+                        5
+                      ],
+                      "clipped": false,
+                      "effects": {
+                        "enabled": true,
+                        "items": [
+                          {
+                            "enabled": true,
+                            "kind": "Stroke"
+                          }
+                        ]
+                      },
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 20,
+                      "kind": "Shape",
+                      "labelColor": "none",
+                      "linkGroup": 6,
+                      "name": "矩形 2 拷贝",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 27202
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        204,
+                        992,
+                        129,
+                        30
+                      ],
+                      "clipped": true,
+                      "effects": {
+                        "enabled": true,
+                        "items": [
+                          {
+                            "enabled": true,
+                            "kind": "Stroke"
+                          }
+                        ]
+                      },
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 19,
+                      "kind": "Type",
+                      "labelColor": "none",
+                      "linkGroup": 6,
+                      "name": "133cm",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "text": {
+                        "font": "Source Han Sans CN",
+                        "sizePt": 20.080270767211914,
+                        "text": "133cm"
+                      },
+                      "visible": true,
+                      "native_id": 27201
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        76,
+                        620,
+                        640,
+                        1138
+                      ],
+                      "clipped": true,
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 18,
+                      "kind": "Pixel",
+                      "labelColor": "none",
+                      "linkGroup": null,
+                      "name": "小城_管理前_2026-06-21_原始照片",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 1
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        88,
+                        651,
+                        615,
+                        1092
+                      ],
+                      "clipped": false,
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 17,
+                      "kind": "Shape",
+                      "labelColor": "none",
+                      "linkGroup": null,
+                      "name": "矩形 3 拷贝 2",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 27234
+                    },
+                    {
+                      "blend": "Normal",
+                      "bounds": [
+                        76,
+                        638,
+                        638,
+                        1345
+                      ],
+                      "clipped": false,
+                      "fill": 1.0,
+                      "hasMask": false,
+                      "id": 16,
+                      "kind": "Shape",
+                      "labelColor": "none",
+                      "linkGroup": null,
+                      "name": "矩形 3",
+                      "opacity": 1.0,
+                      "selected": false,
+                      "visible": true,
+                      "native_id": 27182
+                    }
+                  ],
+                  "clipped": false,
+                  "expanded": true,
+                  "fill": 1.0,
+                  "hasMask": false,
+                  "id": 27,
+                  "kind": "Group",
+                  "labelColor": "none",
+                  "linkGroup": null,
+                  "name": "组 1",
+                  "opacity": 1.0,
+                  "selected": false,
+                  "visible": true,
+                  "native_id": 27213
+                }
+              ],
+              "clipped": false,
+              "expanded": true,
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 30,
+              "kind": "Group",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "案例",
+              "opacity": 1.0,
+              "selected": false,
+              "visible": true,
+              "native_id": 27216
+            }
+          ],
+          "clipped": false,
+          "expanded": true,
+          "fill": 1.0,
+          "hasMask": false,
+          "id": 47,
+          "kind": "Group",
+          "labelColor": "none",
+          "linkGroup": null,
+          "name": "案例",
+          "opacity": 1.0,
+          "selected": false,
+          "visible": true,
+          "native_id": 27217
+        },
+        {
+          "blend": "Normal",
+          "bounds": [
+            126,
+            2078,
+            1213,
+            33
+          ],
+          "clipped": false,
+          "fill": 1.0,
+          "hasMask": false,
+          "id": 15,
+          "kind": "Type",
+          "labelColor": "none",
+          "linkGroup": null,
+          "name": "*根据面诊评估孩子个体生长发育差异制定综合干预方案，具体诊疗需遵医嘱执行。",
+          "opacity": 1.0,
+          "selected": false,
+          "text": {
+            "font": "Adobe Heiti Std",
+            "sizePt": 8.890870094299316,
+            "text": "*根据面诊评估孩子个体生长发育差异制定综合干预方案，具体诊疗需遵医嘱执行。"
+          },
+          "visible": true,
+          "native_id": 27174
+        },
+        {
+          "blend": "Pass Through",
+          "bounds": null,
+          "children": [
+            {
+              "blend": "Normal",
+              "bounds": [
+                362,
+                36,
+                725,
+                78
+              ],
+              "clipped": false,
+              "effects": {
+                "enabled": true,
+                "items": [
+                  {
+                    "enabled": true,
+                    "kind": "Color Overlay"
+                  }
+                ]
+              },
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 13,
+              "kind": "Smart Object",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "武侯",
+              "opacity": 1.0,
+              "selected": false,
+              "smartFilters": [],
+              "smartFiltersEnabled": true,
+              "smartSource": {
+                "kind": "linked",
+                "path": "e0f8bac4-7cd7-7249-98f1-0815100dade3"
+              },
+              "visible": true,
+              "native_id": 27989
+            },
+            {
+              "blend": "Normal",
+              "bounds": [
+                323,
+                45,
+                802,
+                61
+              ],
+              "clipped": false,
+              "effects": {
+                "enabled": true,
+                "items": [
+                  {
+                    "enabled": true,
+                    "kind": "Color Overlay"
+                  }
+                ]
+              },
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 11,
+              "kind": "Smart Object",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "高新",
+              "opacity": 1.0,
+              "selected": false,
+              "smartFilters": [],
+              "smartFiltersEnabled": true,
+              "smartSource": {
+                "kind": "linked",
+                "path": "7424343c-30d7-e14c-9c8e-cfa9a7068218"
+              },
+              "visible": false,
+              "native_id": 27163
+            },
+            {
+              "blend": "Normal",
+              "bounds": [
+                432,
+                367,
+                660,
+                85
+              ],
+              "clipped": false,
+              "effects": {
+                "enabled": true,
+                "items": [
+                  {
+                    "enabled": true,
+                    "kind": "Drop Shadow"
+                  }
+                ]
+              },
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 9,
+              "kind": "Type",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "4个月长了4.8cm",
+              "opacity": 1.0,
+              "selected": false,
+              "text": {
+                "font": "Source Han Sans CN",
+                "sizePt": 11.090860366821289,
+                "text": "4个月长了4.8cm"
+              },
+              "visible": true,
+              "native_id": 27162
+            },
+            {
+              "blend": "Normal",
+              "bounds": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "clipped": false,
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 8,
+              "kind": "Type",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "图层 699",
+              "opacity": 1.0,
+              "selected": false,
+              "text": {
+                "font": "Adobe Heiti Std",
+                "sizePt": 12.0,
+                "text": ""
+              },
+              "visible": true,
+              "native_id": 28034
+            },
+            {
+              "blend": "Normal",
+              "bounds": [
+                195,
+                346,
+                1059,
+                130
+              ],
+              "clipped": false,
+              "effects": {
+                "enabled": true,
+                "items": [
+                  {
+                    "enabled": true,
+                    "kind": "Gradient Overlay"
+                  }
+                ]
+              },
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 7,
+              "kind": "Shape",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "矩形 712",
+              "opacity": 1.0,
+              "selected": false,
+              "visible": true,
+              "native_id": 27161
+            },
+            {
+              "blend": "Normal",
+              "bounds": [
+                116,
+                150,
+                1210,
+                141
+              ],
+              "clipped": false,
+              "effects": {
+                "enabled": true,
+                "items": [
+                  {
+                    "enabled": true,
+                    "kind": "Drop Shadow"
+                  },
+                  {
+                    "enabled": true,
+                    "kind": "Gradient Overlay"
+                  }
+                ]
+              },
+              "fill": 1.0,
+              "hasMask": false,
+              "id": 6,
+              "kind": "Type",
+              "labelColor": "none",
+              "linkGroup": null,
+              "name": "11岁多男孩科学干预",
+              "opacity": 1.0,
+              "selected": false,
+              "text": {
+                "font": "Source Han Sans CN",
+                "sizePt": 4.101349830627441,
+                "text": "11岁多男孩科学干预"
+              },
+              "visible": true,
+              "native_id": 27160
+            }
+          ],
+          "clipped": false,
+          "expanded": true,
+          "fill": 1.0,
+          "hasMask": false,
+          "id": 14,
+          "kind": "Group",
+          "labelColor": "none",
+          "linkGroup": null,
+          "name": "标题",
+          "opacity": 1.0,
+          "selected": false,
+          "visible": true,
+          "native_id": 27165
+        },
+        {
+          "blend": "Normal",
+          "bounds": [
+            41,
+            407,
+            1367,
+            1618
+          ],
+          "clipped": false,
+          "effects": {
+            "enabled": false,
+            "items": [
+              {
+                "enabled": false,
+                "kind": "Drop Shadow"
+              }
+            ]
+          },
+          "fill": 1.0,
+          "hasMask": false,
+          "id": 5,
+          "kind": "Shape",
+          "labelColor": "none",
+          "linkGroup": null,
+          "name": "矩形 1 拷贝 4",
+          "opacity": 1.0,
+          "selected": false,
+          "visible": true,
+          "native_id": 27158
+        },
+        {
+          "blend": "Normal",
+          "bounds": [
+            -2,
+            -372,
+            1593,
+            1753
+          ],
+          "clipped": false,
+          "fill": 1.0,
+          "hasMask": true,
+          "id": 4,
+          "kind": "Pixel",
+          "labelColor": "none",
+          "linkGroup": null,
+          "name": "组 103",
+          "opacity": 0.03921568766236305,
+          "selected": false,
+          "visible": true,
+          "native_id": 27157
+        },
+        {
+          "blend": "Normal",
+          "bounds": [
+            0,
+            -44,
+            1508,
+            2341
+          ],
+          "clipped": false,
+          "effects": {
+            "enabled": true,
+            "items": [
+              {
+                "enabled": true,
+                "kind": "Color Overlay"
+              }
+            ]
+          },
+          "fill": 1.0,
+          "hasMask": false,
+          "id": 3,
+          "kind": "Pixel",
+          "labelColor": "none",
+          "linkGroup": null,
+          "name": "图层 185",
+          "opacity": 1.0,
+          "selected": false,
+          "visible": true,
+          "native_id": 27156
+        },
+        {
+          "blend": "Normal",
+          "bounds": null,
+          "clipped": false,
+          "effects": {
+            "enabled": false,
+            "items": [
+              {
+                "enabled": true,
+                "kind": "Gradient Overlay"
+              }
+            ]
+          },
+          "fill": 1.0,
+          "hasMask": true,
+          "id": 2,
+          "kind": "Fill",
+          "labelColor": "none",
+          "linkGroup": null,
+          "name": "颜色填充 1",
+          "opacity": 1.0,
+          "selected": false,
+          "visible": true,
+          "native_id": 27155
+        }
+      ],
+      "clipped": false,
+      "expanded": true,
+      "fill": 1.0,
+      "hasMask": false,
+      "id": 57,
+      "kind": "Group",
+      "labelColor": "none",
+      "linkGroup": null,
+      "name": "武侯",
+      "opacity": 1.0,
+      "selected": true,
+      "visible": true,
+      "native_id": 27221
+    }
+  ],
+  "measurement": {
+    "count": 0,
+    "countGroups": 0,
+    "ruler": null,
+    "scale": "1 pixels = 1.0000 pixels"
+  },
+  "mode": "Rgb",
+  "name": "template.psd",
+  "notes": [],
+  "quickMask": false,
+  "resolution": 72.0,
+  "revision": 1,
+  "selectedLayers": [
+    57
+  ],
+  "selectionBounds": null,
+  "symmetry": null,
+  "timeline": null,
+  "variables": null,
+  "width": 1448
+}

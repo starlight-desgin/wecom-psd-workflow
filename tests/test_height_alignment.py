@@ -142,3 +142,62 @@ def test_visible_person_cut_at_original_bottom_can_touch_frame_edge():
         assert (placed['feet_y']-placed['head_y'])/placed['height_cm']==pytest.approx(result['pixels_per_cm'])
         assert placed['frame_covered']
     assert result['photos'][1]['protected_bounds_canvas'][3]==pytest.approx(1479)
+
+
+def floor_conflict(*, torso=None, right_floor=0, upright=None):
+    first = {'head':[600,550], 'feet':1300, 'feetX':600, 'people':[425,300,850,1480]}
+    if torso is not None:
+        first['protectedTorsoBottom'] = torso
+    if upright is not None:
+        first['upright'] = upright
+    second = {'head':[600,650], 'feet':1500-right_floor, 'feetX':600, 'people':[480,650,720,1500-right_floor]}
+    return [dict(prepare_geometry(p,1200,1500), rect=Rect(x=x,y=100,width=500,height=900),
+                 height_cm=140, matrix=[1,0,0,1,0,0], annotation_margins={'left':110,'right':110,'top':70})
+            for p,x in zip((first,second),(0,600))]
+
+
+@pytest.mark.parametrize('rotate', [False, True])
+def test_only_other_side_floor_conflict_can_relax_doctor_shoes(rotate):
+    items = floor_conflict(upright=[[900,200],[934,1300]] if rotate else None, right_floor=22 if rotate else 0)
+    result = aligned_comparison(items,24,.84)
+    assert result['doctor_bottom_relaxed']
+    assert result['photos'][0]['bottom_below_feet_clipped_px'] > 20
+    assert result['photos'][1]['bottom_below_feet_clipped_px'] == 0
+    for original, placed in zip(items,result['photos']):
+        a,b,c,d,tx,ty = placed['matrix']
+        scale = math.hypot(a,b)
+        assert a == pytest.approx(d) and b == pytest.approx(-c)
+        assert placed['feet_y'] == result['baseline_y']
+        assert (placed['feet_y']-placed['head_y'])/140 == pytest.approx(result['pixels_per_cm'])
+        rect = original['rect']
+        assert placed['feet_y'] + (original['safe_bottom_y']-original['feet_y'])*scale <= rect.y+rect.height+1e-5
+        assert placed['protected_bounds_canvas'][1] >= rect.y
+        for x,y in corners([rect.x,rect.y,rect.x+rect.width,rect.y+rect.height]):
+            sx, sy = (d*(x-tx)-c*(y-ty))/scale**2, (-b*(x-tx)+a*(y-ty))/scale**2
+            assert -1e-5 <= sx <= 1200+1e-5 and -1e-5 <= sy <= 1500+1e-5
+
+
+def test_torso_guard_preserves_lower_torso_and_reports_the_baseline_gap():
+    with pytest.raises(LayoutError,match=r'左图人物鞋底低于孩子 180px.*右图脚下余量 0px') as error:
+        aligned_comparison(floor_conflict(torso=1370), 24, .84)
+    conflict = error.value.diagnostics['conflicts'][0]
+    assert (conflict['code'],conflict['side'],conflict['other_side']) == ('BASELINE_CONFLICT',1,0)
+    assert conflict['gap_px'] > 20
+
+
+def test_horizontal_failure_has_pixel_diagnostics_even_with_lower_doctor_shoes():
+    items = floor_conflict()
+    narrow = prepare_geometry({'head':[200,550], 'feet':1300, 'feetX':200, 'people':[25,300,400,1480]},435,1500)
+    items[0].update(narrow)
+    with pytest.raises(LayoutError,match=r'左图照片[左右]边铺满所需像素不足约 \d') as error:
+        aligned_comparison(items,24,.84)
+    assert any(c['code']=='SOURCE_COVERAGE' and c['side']==0 and c['gap_px']>0
+               for c in error.value.diagnostics['conflicts'])
+
+
+def test_static_annotation_limit_reports_which_frame_is_too_narrow():
+    items = floor_conflict()
+    items[1]['annotation_margins'] = {'left':300,'right':300,'top':70}
+    with pytest.raises(LayoutError,match='右图照片区域.*100px') as error:
+        aligned_comparison(items,24,.84)
+    assert error.value.diagnostics['conflicts'][0]['gap_px']==100

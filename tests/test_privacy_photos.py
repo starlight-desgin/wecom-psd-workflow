@@ -1,8 +1,53 @@
 import unittest, tempfile, json, shutil
+import pytest
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image, ImageDraw, ImageChops
 from scripts.privacy_photos import fit_subject, mask_for, polygon, exposure, verify_report, digest, sticker_layout, render
+
+
+def test_campus_avatar_uses_configured_directory_or_existing_default(tmp_path, monkeypatch):
+    from app.config import write_json
+    from scripts import privacy_photos
+
+    root = tmp_path/'data'
+    monkeypatch.setenv('PSD_STUDIO_DATA',str(root))
+    fallback = tmp_path/'original'
+    custom = root/'configured'
+    monkeypatch.setattr(privacy_photos,'ASSETS',fallback)
+    for folder in (fallback,custom):
+        folder.mkdir(parents=True)
+        icon = Image.new('RGBA',(12,12))
+        icon.putpixel((5,6),(0,0,0,255))
+        icon.save(folder/'郑州.png')
+    assert privacy_photos.asset_for('郑州')==fallback/'郑州.png'
+    write_json(root/'settings.json',{'privacy_assets_dir':'configured'})
+    assert privacy_photos.asset_for('郑州')==custom/'郑州.png'
+
+
+def test_report_review_replacement_failure_preserves_complete_existing_json(tmp_path, monkeypatch):
+    from app import config
+    from scripts import privacy_photos
+
+    source = tmp_path/'source.jpg'
+    Image.new('RGB',(32,48)).save(source)
+    output = tmp_path/'output'; output.mkdir()
+    product = output/'review.jpg'
+    shutil.copyfile(source,product)
+    monkeypatch.setattr(privacy_photos,'asset_for',lambda _:source)
+    report = output/'privacy-report.json'
+    sha = digest(source)
+    payload = {'kind':'photo_privacy','version':1,'campus':'郑州','avatarSha256':sha,'photos':[{
+        'input':str(source),'inputSha256':sha,'output':str(product),'outputSha256':sha,
+        'size':[32,48],'visualReview':'pending','alphaCoverageChecked':True}]}
+    config.write_json(report,payload)
+    def busy(*args):
+        raise PermissionError('fixture')
+    monkeypatch.setattr(config.os,'replace',busy)
+    with pytest.raises(PermissionError):
+        verify_report(report,[source],reviewed=True)
+    assert json.loads(report.read_text(encoding='utf-8'))==payload
+    assert set(output.iterdir())=={report,product}
 
 class PrivacyGeometryTests(unittest.TestCase):
     def setUp(self):

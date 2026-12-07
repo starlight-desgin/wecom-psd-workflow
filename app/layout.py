@@ -8,7 +8,9 @@ from .covers import NUMBER_TOKEN, display_title
 
 
 class LayoutError(ValueError):
-    pass
+    def __init__(self, message, *, diagnostics=None):
+        super().__init__(message)
+        self.diagnostics = diagnostics
 
 
 
@@ -59,8 +61,11 @@ def validate_mapping(mapping: Mapping, document: dict):
             raise ValueError('科普封面的医生分组不存在。')
         descendants = {l['id']: l for l in flatten(group.get('children', []))}
         for doctor in cover.doctors:
-            if doctor.layer_id not in descendants or descendants[doctor.layer_id]['kind'] not in ('Pixel', 'Smart Object'):
+            layer = descendants.get(doctor.layer_id)
+            if not layer or layer['kind'] not in ('Pixel', 'Smart Object'):
                 raise ValueError(f'{doctor.name} 的照片不在配置的医生分组中。')
+            if doctor.campus and layer.get('name') != doctor.layer_name:
+                raise ValueError(f'{doctor.layer_name} 的照片图层与模板映射不符。')
         if ({cover.doctor_group_id} | {d.layer_id for d in cover.doctors}) & hidden:
             raise ValueError('医生图层不能同时配置为永久隐藏。')
     return layers
@@ -75,17 +80,19 @@ def comparison_transforms(items, baseline_inset=24, subject_height_ratio=.8):
     margin = 12
     prepared, lower_baselines, upper_baselines = [], [], []
     limits = []
-    for item in items:
+    for side, item in enumerate(items):
         span = item['feet_y'] - item['head_y']
         if not 0 <= item['head_y'] < item['feet_y'] <= item['height'] or span < item['height']*.15:
-            raise LayoutError("无法可靠定位完整孩子的头顶和脚底，请检查照片裁切。")
+            gap = max(item['height']*.15-span, -item['head_y'], item['feet_y']-item['height'])
+            raise LayoutError('无法可靠定位完整孩子的头顶和脚底，请检查照片裁切',
+                              diagnostics=dict(code='PERSON_ANCHORS',side=side,gap_px=round(gap,1)))
         if not 20 <= item['height_cm'] <= 250:
-            raise LayoutError("身高数字不在有效范围。")
+            raise LayoutError('身高数字不在有效范围', diagnostics=dict(code='HEIGHT_VALUE',side=side))
         ratio = item['height_cm'] / span
         rect = item['rect']
         left,top,right,bottom = item.get('protected_bounds', [0,0,item['width'],item['height']])
         if not 0 <= left < right <= item['width'] or not 0 <= top < bottom <= item['height']:
-            raise LayoutError('医生和孩子的完整人物范围无效。')
+            raise LayoutError('医生和孩子的完整人物范围无效', diagnostics=dict(code='PEOPLE_BOUNDS',side=side))
         left,top = min(left,item['head_x']), min(top,item['head_y'])
         right,bottom = max(right,item['head_x']), max(bottom,item['feet_y'])
         annotation = item.get('annotation_margins', {'left':0,'right':0,'top':80})
@@ -95,26 +102,28 @@ def comparison_transforms(items, baseline_inset=24, subject_height_ratio=.8):
         for lower,left_point in lower_x:
             for upper,right_point in upper_x:
                 if upper < lower:
-                    raise LayoutError('照片区域无法容纳完整人物与头顶标注。')
+                    raise LayoutError('照片区域无法容纳完整人物与头顶标注',
+                                      diagnostics=dict(code='HORIZONTAL_PROTECTION',side=side,gap_px=round(lower-upper,1)))
                 if right_point > left_point:
                     limits.append((upper-lower)/(right_point-left_point)/ratio)
-        lower_baselines.extend([(rect.y+margin, (item['feet_y']-top)*ratio),
-                                (rect.y+annotation['top'], span*ratio)])
-        upper_baselines.append((rect.y+rect.height-item.get('bottom_margin',margin), (bottom-item['feet_y'])*ratio))
+        lower_baselines.extend([(rect.y+margin, (item['feet_y']-top)*ratio, side),
+                                (rect.y+annotation['top'], span*ratio, side)])
+        upper_baselines.append((rect.y+rect.height-item.get('bottom_margin',margin), (bottom-item['feet_y'])*ratio, side))
         prepared.append((item,ratio,[left,top,right,bottom],lower_x,upper_x))
     # One baseline must leave room for every doctor's head and feet on both sides.
-    for top,head_distance in lower_baselines:
-        for bottom,foot_distance in upper_baselines:
+    for top,head_distance,head_side in lower_baselines:
+        for bottom,foot_distance,foot_side in upper_baselines:
             if bottom <= top:
-                raise LayoutError('照片区域无法完整保留医生、孩子及头顶标注。')
+                raise LayoutError('头部标注与共同鞋底基线的纵向空间不足', diagnostics=dict(
+                    code='VERTICAL_PROTECTION',side=head_side,other_side=foot_side,gap_px=round(top-bottom,1)))
             if head_distance+foot_distance > 0:
                 limits.append((bottom-top)/(head_distance+foot_distance))
     desired = min(i['rect'].height*subject_height_ratio/i['height_cm'] for i in items)
     pixels_per_cm = min(desired, *limits)
     if pixels_per_cm <= 0:
         raise LayoutError('照片区域无法完整保留人物。')
-    baseline_min = max(top+distance*pixels_per_cm for top,distance in lower_baselines)
-    baseline_max = min(bottom-distance*pixels_per_cm for bottom,distance in upper_baselines)
+    baseline_min = max(top+distance*pixels_per_cm for top,distance,_ in lower_baselines)
+    baseline_max = min(bottom-distance*pixels_per_cm for bottom,distance,_ in upper_baselines)
     preferred_baseline = min(i['rect'].y+i['rect'].height for i in items)-baseline_inset
     baseline = max(baseline_min,min(preferred_baseline,baseline_max))
     transforms = []
@@ -135,7 +144,7 @@ def comparison_transforms(items, baseline_inset=24, subject_height_ratio=.8):
     return {'pixels_per_cm':pixels_per_cm,'baseline_y':baseline,'target_subject_height_ratio':subject_height_ratio,'photos':transforms}
 
 
-def fits(info: dict, rect: Rect, max_lines: int) -> bool:
+def fits(info: dict, rect: Rect, max_lines: int, *, positioned=True) -> bool:
     bounds = info.get("bounds")
     if not bounds or len(bounds) != 4:
         return False
@@ -147,19 +156,26 @@ def fits(info: dict, rect: Rect, max_lines: int) -> bool:
     # the last laid-out character covers the complete text as well as geometry.
     laid_out = max((line.get("end", 0) for line in lines), default=0)
     complete = laid_out >= len(info.get("text", "").rstrip("\n\r"))
-    return complete and len(lines) <= max_lines and x0 >= rect.x - 2 and y0 >= rect.y - 2 and x1 <= rect.x + rect.width + 2 and y1 <= rect.y + rect.height + 2
+    if not complete or len(lines) > max_lines:
+        return False
+    if not positioned:
+        return x1-x0 <= rect.width + 2 and y1-y0 <= rect.height + 2
+    return x0 >= rect.x - 2 and y0 >= rect.y - 2 and x1 <= rect.x + rect.width + 2 and y1 <= rect.y + rect.height + 2
 
 
-def fit_text(engine: PhotoCraft, field: TextField, text: str) -> dict:
-    original = engine.command("type.info", layer=field.layer_id)
-    if field.align:
-        engine.command('type.setStyle', layer=field.layer_id, align=field.align)
-    engine.command("type.edit", layer=field.layer_id, text=text)
-    if field.font:
-        engine.command("type.setStyle", layer=field.layer_id, font=field.font)
-    info = engine.command("type.info", layer=field.layer_id)
+def fit_text(engine: PhotoCraft, field: TextField, text: str, *, edited=None, positioned=True) -> dict:
+    if edited is None:
+        original = engine.command("type.info", layer=field.layer_id)
+        if field.align:
+            engine.command('type.setStyle', layer=field.layer_id, align=field.align)
+        engine.command("type.edit", layer=field.layer_id, text=text)
+        if field.font:
+            engine.command("type.setStyle", layer=field.layer_id, font=field.font)
+        info = engine.command("type.info", layer=field.layer_id)
+    else:
+        original = info = edited
     original_size = max((run["style"]["size_pt"] for run in original.get("runs", [])), default=field.max_size)
-    size = min(field.max_size, max(field.min_size, original_size))
+    size = min(field.max_size, max(field.min_size, original_size)) if edited is None else original_size
     runs = info.get("runs", [])
     # Scale every run proportionately, preserving mixed-size text, colors, and weights.
     relative = [(run["start"], run["end"], run["style"]["size_pt"] / max(original_size, .1)) for run in runs]
@@ -170,11 +186,11 @@ def fit_text(engine: PhotoCraft, field: TextField, text: str) -> dict:
     if abs(size - original_size) > .001:
         info = apply_size(size)
     for _ in range(18):
-        if fits(info, field.rect, field.max_lines):
+        if fits(info, field.rect, field.max_lines, positioned=positioned):
             return {"field": field.key, "text": text, "size": round(size, 3), "bounds": info["bounds"], "fits": True}
         if size <= field.min_size + .001:
             break
-        bounds = info.get("bounds", [0, 0, 1, 1])
+        bounds = info.get("bounds") or [0, 0, 1, 1]
         ratio = min(field.rect.width / max(bounds[2] - bounds[0], 1), field.rect.height / max(bounds[3] - bounds[1], 1), .9)
         size = max(field.min_size, size * max(.3, ratio * .97))
         info = apply_size(size)

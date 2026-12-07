@@ -59,3 +59,18 @@ test('没有制作关键词的医院署名封面是新任务，补充与修改�
   assert.equal(c.chooseContext('白色上衣是管理前，黑色上衣是管理后',0,'needs_info',true),'revision');
   assert.equal(c.chooseContext('把上次标题改为关注成长',0,null,false),'missing');
 });
+
+test('Windows 短暂占用发送人指针时自动重试原子替换', {skip:process.platform!=='win32'}, t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'wecom-context-busy-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const job=path.join(dir,'a'.repeat(64)),key=c.senderKey('g','s');
+  fs.mkdirSync(job);fs.writeFileSync(path.join(job,'request.txt'),'fixture');
+  const rename=fs.renameSync;let calls=0;
+  t.mock.method(fs,'renameSync',(source,target)=>{
+    if(++calls===1)throw Object.assign(Error('sharing violation'),{code:'EBUSY'});
+    return rename(source,target);
+  });
+  c.savePrevious(dir,key,job);
+  assert.equal(calls,2);assert.equal(c.loadPrevious(dir,key),job);
+  assert.deepEqual(fs.readdirSync(path.join(dir,'_senders')),[key+'.json']);
+});

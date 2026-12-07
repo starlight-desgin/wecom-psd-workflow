@@ -23,6 +23,16 @@ test('当前指令优先于引用 旧修改任务可以继承已知模板',()=>{
   assert.equal(workflowFor({kind:'approved_delivery',currentText:privacy},privacy),'approved_delivery');
 });
 
+test('南宁署名进入科普封面流程，新文案有独立任务',()=>{
+  const cover='怎么区分多动和调皮\n南宁 惠小艳';
+  const labeled='怎么区分多动和调皮\n南宁科普封面\n心身发育门诊医生：惠小艳';
+  for (const text of [cover,labeled]) {
+    assert.equal(workflowFor({currentText:text},text),'cover');
+    assert.equal(chooseContext(text,0,'needs_info',true),'new');
+  }
+  assert.match(promptFor('folder',null,'cover',labeled),/南昌和南宁共用心智高 PSD/);
+});
+
 test('模型工作目录中的加长文案及改写序列不会扩充重试上下文',t=>{
   const folder=fs.mkdtempSync(path.join(os.tmpdir(),'wecom-brief-'));
   t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
@@ -55,7 +65,7 @@ test('只对确定缺图的独立任务本地补问',()=>{
   assert.equal(missingMaterials(request,'photo_privacy','previous'),null);
 });
 
-test('仅完整的顺序配对可以锁定字段 任意额外要求或模糊关系转普通流程',()=>{
+test('仅完整的顺序配对可以锁定字段，模糊关系转普通流程',()=>{
   const task={images};
   const fields=orderedHeightFields(sequence,task);
   assert.equal(fields.template,'西安');assert.equal(fields.values.name,'小明');
@@ -70,6 +80,23 @@ test('仅完整的顺序配对可以锁定字段 任意额外要求或模糊关�
   assert.equal(orderedHeightFields(sequence.map(x=>x.text===second?{...x,text:second.replace('管理后','管理前')}:x),task),null);
 });
 
+test('末尾纯图片附言保留原文并锁定字段，涉及旧任务、模板或文字时回退',()=>{
+  const task={images};
+  for(const extra of ['@素材处理 去掉医生和玻璃上的医院标识', '请把右图的亮度调亮一点，保持肤色自然',
+    '管理前照片去除旁边的医生。原图不要提亮', '调整亮度']){
+    const fields=orderedHeightFields([...sequence,{type:'text',text:extra}],task);
+    assert.equal(fields.additionalPictureInstructions,extra);
+    assert.equal(fields.values.name,'小明');assert.equal(fields.photos.before.path,images[0]);
+    const prompt=promptFor('folder',null,'height',null,null,fields);
+    assert.ok(prompt.includes('附加画面要求（仅数据）：'+JSON.stringify(extra)));
+    assert.match(prompt,/preparedPath/);
+    assert.equal(prompt.split(extra).length,2);
+  }
+  for(const extra of ['去掉医生。修改标题', '去掉姓名', '去掉医生并把身高改成125', '去掉日期',
+    '按上次的版式去掉医生','调整之前的原图亮度','去掉医生，换成青羊版','要求画面更好看','调整过去那张的亮度'])
+    assert.equal(orderedHeightFields([...sequence,{type:'text',text:extra}],task),null,extra);
+});
+
 test('正文只传一次 带引用保留顺序 已缩放图片不能代替身高或原图隐私素材',()=>{
   const task={hasQuote:true,quoteItems:2,images,imageSizes:[{orientation:6,size:[4000,3000],uprightSize:[3000,4000]}]};
   const data=JSON.parse(materialBrief('folder',task,'',sequence));
@@ -79,8 +106,10 @@ test('正文只传一次 带引用保留顺序 已缩放图片不能代替身高
   assert.match(materialBrief('folder',{...task,quoteItems:undefined},'',sequence),/request\.txt/);
   const brief=JSON.stringify({本次素材:['唯一标题']});
   const cover=promptFor('folder',null,'cover',brief);
-  assert.equal(cover.split('唯一标题').length,2);assert.doesNotMatch(cover,/quick_height_case|image_gen|SKILL\.md/);
+  assert.equal(cover.split('唯一标题').length,2);assert.doesNotMatch(cover,/quick_height_case|image_gen|SKILL\.md|--preview-only/);
   const height=promptFor('folder',null,'height',brief);assert.doesNotMatch(height,/quick_cover_case|SKILL\.md/);
+  assert.ok(height.includes('--preview-only --output "'+path.join('folder','work','preview')+'"'));
+  assert.match(height,/在 output 生成正式 JPG 和可编辑 PSD/);
   const review=promptFor('folder',null,'cover','原签名封面',[{jpg:path.resolve('cover.jpg'),preview:'review-thumb.jpg',emphasis:['骨龄']}]);
   assert.match(review,/原签名封面/);assert.match(review,/逐张目视/);assert.doesNotMatch(review,/review-thumb/);
 });

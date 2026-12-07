@@ -41,13 +41,13 @@ test('非占用错误立即上报 保留原状态',t=>{
   assert.deepEqual(fs.readdirSync(dir),['state.json']);
 });
 
-function workerFixture(t,{heartbeatError,cleanupError=false,archiveError,prepare,modelImages=['made.jpg']}={}){
+function workerFixture(t,{heartbeatError,cleanupError=false,archiveError,prepare,modelImages=['made.jpg'],modelStatus='completed'}={}){
   const root=temp(t),dir=path.join(root,'scripts','wecom_bridge');
   const folder=path.join(root,'data','wecom_jobs','a'.repeat(64));
   fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'request.txt'),'青羊');
   const task={id:'a'.repeat(64),key:'sender',currentText:'青羊',hasQuote:false,images:[],readyAt:new Date().toISOString()};
   runtime.writeState(folder,'task.json',task);
-  const events=[],logs=[],requests=[];
+  const events=[],logs=[],requests=[],notices=[];
   const overrides={
     '@wecom/aibot-node-sdk':{WSClient:class{constructor(){throw Error('unexpected connection');}}},
     './runtime.cjs':{...runtime,
@@ -60,14 +60,14 @@ function workerFixture(t,{heartbeatError,cleanupError=false,archiveError,prepare
         return runtime.status(target,value);
       }},
     './local_cover.cjs':{prepareLocalCover:prepare||(()=>{throw Error('unexpected cover');})},
-    './codex_runner.cjs':{MODEL:'test',EFFORT:'test',SERVICE_TIER:'test',runCodex:async request=>{
-      requests.push(request);events.push('make');runtime.atomicJson(request.result,{status:'completed',images:modelImages,note:''});
+    './codex_runner.cjs':{...require(path.join(bridge,'codex_runner.cjs')),runCodex:async request=>{
+      requests.push(request);events.push('make');runtime.atomicJson(request.result,{status:modelStatus,images:modelImages,note:'测试群素材'});
     }},
-    './safe_media.cjs':{outputFiles:()=>[{real:'made.jpg'}],verifyImages:async()=>events.push('verify')},
+    './safe_media.cjs':{...require(path.join(bridge,'safe_media.cjs')),outputFiles:()=>[{real:'made.jpg'}],verifyImages:async()=>events.push('verify')},
     './archive.cjs':{...require(path.join(bridge,'archive.cjs')),outputRoot:()=>path.join(root,'archive'),
       archiveTemplates:async()=>{events.push('archive');if(archiveError)throw archiveError;}},
     './delivery.cjs':{deliver:async()=>{events.push('deliver');return true;}},
-    './notifications.cjs':{acknowledge:async()=>{},finishReply:async()=>{},notify:async()=>{throw Error('unexpected notice');}}
+    './notifications.cjs':{acknowledge:async()=>{},finishReply:async()=>{},notify:async(_client,_chat,_user,text)=>notices.push(text)}
   };
   function fixtureRequire(name){
     if(Object.hasOwn(overrides,name))return overrides[name];
@@ -76,8 +76,8 @@ function workerFixture(t,{heartbeatError,cleanupError=false,archiveError,prepare
   const context={require:fixtureRequire,module:{exports:{}},__dirname:dir,__filename:path.join(bridge,'worker.cjs'),
     process,console:{log:(...args)=>logs.push(args.join(' '))},setInterval,clearInterval,AbortController};
   const source=fs.readFileSync(path.join(bridge,'worker.cjs'),'utf8');
-  vm.runInNewContext(source+'\nmodule.exports={execute,fail,health,get active(){return activeJob;}};',context);
-  return {...context.module.exports,context,task,folder,events,logs,requests};
+  vm.runInNewContext(source+'\nmodule.exports={execute,fail,health,get active(){return activity().activeJob;}};',context);
+  return {...context.module.exports,context,task,folder,events,logs,requests,notices};
 }
 
 for(const instruction of ['正常版不打码女孩，重新发送正常版','隐私版本女孩子需要打码','重新处理打码然后发群里']){
@@ -115,6 +115,7 @@ test('任务收尾记录失败仍清除活动任务并刷新运行状态',async 
   assert.equal(worker.context.module.exports.active,null);
   const health=runtime.readJson(path.join(worker.folder,'..','..','wecom_health.json'));
   assert.equal(health.activeJob,null);
+  assert.deepEqual(health.activeJobs,[]);
 });
 
 test('归档被拒时保留成品和系统错误码，不尝试发送也不把路径写入日志',async t=>{
@@ -145,6 +146,8 @@ test('已本地排版的封面仅传成品预览 通过后沿用校验归档和�
   fs.writeFileSync(path.join(f.folder,'request.txt'),f.task.currentText);
   await f.execute(f.task,f.folder,null);
   assert.equal(f.requests.length,1);assert.equal(f.requests[0].route,'local_cover_review');
+  assert.equal(f.requests[0].effort,'medium');
+  assert.equal(runtime.readState(f.folder,'status.json').reasoningEffort,'medium');
   assert.deepEqual([...f.requests[0].images],['thumb.jpg']);
   assert.match(f.requests[0].prompt,/full\.jpg/);
   assert.deepEqual(runtime.readJson(path.join(f.folder,'result.json')).images,[path.join(f.folder,'output','full.jpg')]);
@@ -173,4 +176,43 @@ test('复核完成后中断可从本地清单恢复 无需重读旧文案或再�
   assert.deepEqual(f.events,['verify','archive','deliver']);
   assert.deepEqual(runtime.readJson(path.join(f.folder,'result.json')).images,
     ['first.jpg','second.jpg'].map(name=>path.join(f.folder,'output',name)));
+});
+
+for(const [extra,effort] of [['','high'],['@素材处理 调整原图亮度','xhigh']]){
+  test('身高单锁定字段并记录本次推理强度 '+effort,async t=>{
+    const f=workerFixture(t),first='西安对比图\n成长记录\n半年长高6.5cm\n姓名：小明 复诊年龄：9.5岁\n管理前：2025年1月2日 身高：123.0cm';
+    const second='管理后：2025年7月2日 身高：129.5cm';
+    f.task.images=['input-1.jpg','input-2.jpg'];
+    f.task.currentText=[first,second,extra].filter(Boolean).join('\n');
+    f.task.sequence=[{type:'text',text:first},{type:'image',path:f.task.images[0]},
+      {type:'text',text:second},{type:'image',path:f.task.images[1]}];
+    if(extra)f.task.sequence.push({type:'text',text:extra});
+    await f.execute(f.task,f.folder,null);
+    assert.equal(f.requests[0].route,'height_fields');
+    assert.equal(f.requests[0].effort,effort);
+    assert.equal(runtime.readState(f.folder,'status.json').reasoningEffort,effort);
+    assert.equal(runtime.readState(f.folder,'context.json').previous,null);
+    if(extra)assert.match(f.requests[0].prompt,/附加画面要求.*调整原图亮度/);
+    assert.equal(runtime.readJson(path.join(f.folder,'height-fields.json')).values.afterHeightValue,'129.5');
+  });
+}
+
+test('非完成模型结果只记录分类与任务短编号',async t=>{
+  for(const modelStatus of ['needs_info','failed']){
+    const f=workerFixture(t,{modelStatus});await f.execute(f.task,f.folder,null);
+    assert.ok(f.logs.some(line=>line.endsWith('模型返回 '+modelStatus+' aaaaaaaa')));
+    assert.doesNotMatch(f.logs.join('\n'),/测试群素材/);
+  }
+});
+
+test('下载和空成品清单错误使用安全分类及各自中文反馈',async t=>{
+  const f=workerFixture(t);
+  for(const [code,reason,reply] of [['UNSAFE_MEDIA_URL','DNS_FAKE_IP_198_18',/下载地址/],
+    ['MEDIA_REDIRECT',null,/异常跳转/],['CODEX_NO_RESULT',null,/未返回成品清单/]]){
+    await f.fail(f.task,f.folder,null,new Error(code,{cause:{code:reason,url:'https://secret.example/path'}}));
+    assert.match(f.notices.at(-1),reply);
+    assert.equal(runtime.readState(f.folder,'status.json').errorCode,code);
+  }
+  assert.match(f.logs.join('\n'),/DNS_FAKE_IP_198_18 疑似本机代理 Fake-IP/);
+  assert.doesNotMatch(f.logs.join('\n'),/secret\.example/);
 });

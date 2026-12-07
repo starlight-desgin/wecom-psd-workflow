@@ -6,7 +6,6 @@ This avoids orphan renderers running beside a recovered task after a crash.
 import ctypes
 from ctypes import wintypes
 import json
-import os
 import subprocess
 import sys
 import time
@@ -14,10 +13,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.config import dpapi
+from app.config import dpapi, write_json
 
 STOP = ROOT / 'data' / 'wecom_stop.request'
 HEALTH = ROOT / 'data' / 'wecom_health.json'
+SUPERVISOR_MUTEX = 'Local\\MaterialBotWorkerSupervisor'
 kernel = ctypes.WinDLL('kernel32', use_last_error=True)
 kernel.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
 kernel.CreateMutexW.restype = wintypes.HANDLE
@@ -48,6 +48,32 @@ def attach_job(child):
         raise OSError('无法隔离管理机器人子进程')
     return job
 
+def wait_for_worker(child):
+    try:
+        child.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait(timeout=5)
+
+
+def record_supervisor_stopped(file, *, replaced=False):
+    for attempt in range(5):
+        try:
+            health = json.loads(file.read_text(encoding='utf-8'))
+            if not isinstance(health, dict):
+                return
+            health.update(connected=False, acceptingNewJobs=False, supervisorStopped=True)
+            if replaced:
+                health['replacedByOtherConnection'] = True
+            write_json(file, health)
+            return
+        except (OSError, ValueError) as error:
+            busy = getattr(error, 'winerror', None) in (5, 32, 33) or isinstance(error, PermissionError)
+            if not busy or attempt == 4:
+                return
+            time.sleep(.025 * 2**attempt)
+
+
 def main():
     if '--status' in sys.argv:
         if HEALTH.exists():
@@ -57,11 +83,12 @@ def main():
         return
     if '--stop' in sys.argv:
         STOP.touch(); print('已请求停止机器人服务'); return
-    mutex=kernel.CreateMutexW(None,False,'Local\\MaterialBotWorkerSupervisor')
+    mutex=kernel.CreateMutexW(None,False,SUPERVISOR_MUTEX)
     if not mutex: raise OSError('无法创建服务实例锁')
     if ctypes.get_last_error()==183:
         kernel.CloseHandle(mutex); print('机器人服务已在运行'); return
     restart_times=[]
+    replaced=False
     try:
         STOP.unlink(missing_ok=True)
         credentials=json.loads(dpapi((ROOT/'data/wecom_robot.dpapi').read_bytes(),decrypt=True))
@@ -78,7 +105,8 @@ def main():
             finally:
                 if job:kernel.CloseHandle(job)
                 elif child.poll() is None:child.terminate()
-                child.wait(timeout=15)
+                wait_for_worker(child)
+            replaced=child.returncode==23
             if STOP.exists() or child.returncode in (0,23):break
             now=time.monotonic();restart_times=[t for t in restart_times if now-t<600]
             restart_times.append(now)
@@ -87,12 +115,10 @@ def main():
             print('机器人进程意外退出，正在恢复已接收任务',flush=True)
             time.sleep(min(2**len(restart_times),30))
     finally:
-        if HEALTH.exists():
-            try:
-                h=json.loads(HEALTH.read_text(encoding='utf8'));h['connected']=False;h['supervisorStopped']=True
-                tmp=HEALTH.with_suffix('.stopped.tmp');tmp.write_text(json.dumps(h,ensure_ascii=False),encoding='utf8');os.replace(tmp,HEALTH)
-            except (OSError,ValueError):pass
-        kernel.CloseHandle(mutex)
+        try:
+            record_supervisor_stopped(HEALTH, replaced=replaced)
+        finally:
+            kernel.CloseHandle(mutex)
 
 if __name__=='__main__':
     sys.stdout.reconfigure(encoding='utf8')

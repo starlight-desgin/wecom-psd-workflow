@@ -27,6 +27,31 @@ def test_text_shrinks_without_deleting_and_rejects_overflow():
     assert engine.text == long_text
 
 
+def test_already_edited_height_text_resizes_each_run_and_preserves_unaligned_origin():
+    field = TextField(key='age',label='年龄',layer_id=8,rect=Rect(x=0,y=0,width=95,height=40),min_size=10,max_size=40)
+    text = '初诊年龄9岁'
+
+    class MixedText:
+        sizes = {(0,4):12, (4,len(text)):32}
+
+        def command(self, name, **kwargs):
+            assert name in ('type.setStyle','type.info') and kwargs['layer']==field.layer_id
+            if name=='type.setStyle':
+                assert set(kwargs)=={'layer','range','size'}
+                self.sizes[tuple(kwargs['range'])] = kwargs['size']
+            return {'text':text, 'bounds':[200,0,200+sum((b-a)*s for (a,b),s in self.sizes.items()),max(self.sizes.values())],
+                    'runs':[{'start':a,'end':b,'style':{'size_pt':s}} for (a,b),s in self.sizes.items()],
+                    'lines':[{'end':len(text)}]}
+
+    engine = MixedText()
+    info = engine.command('type.info',layer=8)
+    result = fit_text(engine,field,text,edited=info,positioned=False)
+    assert result['text']==text and result['bounds'][0]==200
+    assert result['bounds'][2]-result['bounds'][0] <= field.rect.width+2
+    assert engine.sizes[(0,4)]/engine.sizes[(4,len(text))] == pytest.approx(12/32)
+    assert engine.sizes[(4,len(text))] < 32
+
+
 def test_comparison_scales_whole_photos_to_one_ground_and_cm_ratio():
     items = [dict(rect=Rect(x=88,y=651,width=615,height=1092),width=642,height=825,
                   matrix=[1.3236,0,0,1.3236,-29.3,651],head_x=415,head_y=375,feet_y=788,height_cm=101.9),

@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const {readState, readJson} = require('./runtime.cjs');
+const {atomicJson, readState, readJson} = require('./runtime.cjs');
 const {isPrivacyTask} = require('./privacy.cjs');
 const {cleanMention} = require('./intake.cjs');
 
@@ -28,7 +28,8 @@ function chooseContext(text, pictureCount, previousStatus, hasPrevious) {
   if (explicitRevision && isRevision(text)) return hasPrevious ? 'revision' : 'missing';
   if (pictureCount >= 2 && /姓名\s*[:：]/.test(text) && /管理前\s*[:：]/.test(text) &&
       /管理后\s*[:：]/.test(text) && !isRevision(text) && !/继续|沿用|同上|接着|上条|上张/.test(text)) return 'new';
-  const freshCover = /医院|心智高/.test(text) && /[\r\n]/.test(text) && !refersToPrevious;
+  const freshCover = /医院|心智高|(?:科普|视频)封面|\n\s*(?:南昌|南宁)\s+[\u3400-\u9fff]{2,5}\s*$/.test(command) &&
+    /[\r\n]/.test(command) && !refersToPrevious;
   if (freshCover) return 'new';
   if (!pictureCount && /(?:正常|隐私)版/.test(command) && /打码|眼|重发|补发|重新发送/.test(command))
     return hasPrevious ? 'revision' : 'missing';
@@ -72,9 +73,7 @@ function savePrevious(data, key, folder) {
     if (oldTask?.key === key && newTask?.key === key &&
         Date.parse(oldTask.receivedAt) > Date.parse(newTask.receivedAt)) return;
   }
-  const tmp = path.join(dir, key + '.' + crypto.randomUUID() + '.tmp');
-  fs.writeFileSync(tmp, JSON.stringify({job:id}), {flag:'wx'});
-  fs.renameSync(tmp,target);
+  atomicJson(target,{job:id});
 }
 function safeReason(reason) {
   const s = typeof reason === 'string' ? reason.replace(/[\r\n\t]+/g,' ').replace(/[<>]/g, '').replace(/@/g,'＠').trim() : '';

@@ -19,7 +19,7 @@ const stages = {preparing:'准备素材',queued:'排队中',processing:'制作�
 const jobHelp = '群里 @素材处理 后发送「取消任务 编号」「重试任务 编号」或「补发成品 编号」。补发会把整套已验收图片再发到本群。';
 const textMenu = [
   '素材处理管理菜单', '在本群 @素材处理 后发送以下口令',
-  '机器人状态　查看接单状态和当前任务', '当前队列　按处理顺序查看任务编号', '最近任务　查看最近六项制作记录',
+  '机器人状态　查看接单状态和当前任务', '当前队列　按入队顺序查看任务编号', '最近任务　查看最近六项制作记录',
   '检查任务 编号　查看单项进度', '暂停接单 / 恢复接单　控制新任务，已接任务继续处理',
   '取消任务 编号　停止尚未发送的任务', '重试任务 编号　用原素材继续失败、超时或已取消的任务',
   '补发成品 编号　把已验收图片补发到本群'
@@ -91,13 +91,14 @@ class AdminMenu {
   }
 
   view(action) {
-    const {connected, activeJob, ids} = this.activity();
+    const {connected, activeJob, activeJobs = activeJob ? [activeJob] : [], ids} = this.activity();
     const intake = this.paused ? '已暂停接单' : '正在接单';
-    const waiting = ids.filter(id=>id!==activeJob).length;
+    const activeSet = new Set(activeJobs);
+    const waiting = ids.filter(id=>!activeSet.has(id)).length;
     const summary = [connected?'在线':'连接中',intake,'等待 '+waiting+' 项'].join(' · ');
     if (action==='menu') return {title:'素材处理管理菜单', description:summary, body:jobHelp, rows:[]};
     if (action==='status') return {title:'机器人状态',description:summary,
-      body:activeJob?'当前正在处理任务 '+activeJob.slice(0,8):'当前没有正在制作的任务',rows:[]};
+      body:activeJobs.length?'当前正在处理任务 '+activeJobs.map(id=>id.slice(0,8)).join('、'):'当前没有正在制作的任务',rows:[]};
     if (action==='pause' || action==='resume') {
       const paused = action==='pause';
       fs.mkdirSync(this.directory,{recursive:true});
@@ -115,7 +116,7 @@ class AdminMenu {
       const stamp = Number.isFinite(time.getTime()) ? new Date(time.getTime()+8*3600000).toISOString().slice(5,16).replace('T',' ') : '';
       return {keyname:stages[job.state.status]||'待核查',value:[displayId(job,jobs),stamp].filter(Boolean).join('　')};
     });
-    let body = recent?'按收到素材的时间排列':'按处理顺序排列';
+    let body = recent?'按收到素材的时间排列':'按入队顺序排列';
     if (!rows.length) body = recent?'暂无制作记录':'当前队列为空';
     return {title:recent?'最近任务':'当前队列',description:summary,body,rows};
   }

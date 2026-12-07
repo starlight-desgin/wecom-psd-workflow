@@ -8,6 +8,24 @@ const {execFile}=require('node:child_process');
 const {promisify}=require('node:util');
 const {decryptFile}=require('@wecom/aibot-node-sdk');
 const MAX_INPUT=30*1024*1024;
+const officialMediaDomains=['weixin.qq.com','qpic.cn','wecom.work'];
+const mediaUrlReasons=new Set(['INVALID_URL','INVALID_SCHEME','URL_CREDENTIALS','INVALID_PORT',
+  'NON_PUBLIC_HOST','DNS_EMPTY','DNS_FAKE_IP_198_18','DNS_NON_PUBLIC_IP']);
+
+function unsafeUrl(code) {
+  return new Error('UNSAFE_MEDIA_URL',{cause:{code}});
+}
+function fakeIp(address) {
+  return net.isIP(address)===4 && /^198\.(18|19)\./.test(address);
+}
+function officialFakeIp(hostname,env=process.env) {
+  if(env.ALLOW_WECOM_FAKE_IP?.trim().toLowerCase()!=='true')return false;
+  const host=hostname.toLowerCase().replace(/\.$/,'');
+  if(!officialMediaDomains.some(domain=>host.endsWith('.'+domain)))return false;
+  const allowed=env.WECOM_FAKE_IP_HOSTS ?? officialMediaDomains.map(domain=>'*.'+domain).join(',');
+  return allowed.toLowerCase().split(',').map(name=>name.trim()).some(name=>
+    name.startsWith('*.') ? host.endsWith(name.slice(1)) : host===name);
+}
 
 function publicAddress(address) {
   if (net.isIP(address) === 4) {
@@ -21,16 +39,24 @@ function publicAddress(address) {
     !/^(2001:0:|2001:db8:|2002:)/i.test(address);
 }
 function safeUrl(value) {
-  const url=new URL(value);
-  if (url.protocol!=='https:' || url.username || url.password || (url.port && url.port!=='443')) throw Error('UNSAFE_MEDIA_URL');
+  let url;
+  try{url=new URL(value);}catch{throw unsafeUrl('INVALID_URL');}
+  if (url.protocol!=='https:') throw unsafeUrl('INVALID_SCHEME');
+  if (url.username || url.password) throw unsafeUrl('URL_CREDENTIALS');
+  if (url.port && url.port!=='443') throw unsafeUrl('INVALID_PORT');
   const host=url.hostname.replace(/^\[|\]$/g,'');
-  if (host==='localhost' || !host.includes('.') && !net.isIP(host) || net.isIP(host) && !publicAddress(host)) throw Error('UNSAFE_MEDIA_URL');
+  if (host.replace(/\.$/,'')==='localhost' || !host.includes('.') && !net.isIP(host) || net.isIP(host) && !publicAddress(host))
+    throw unsafeUrl('NON_PUBLIC_HOST');
   return url;
 }
 function publicLookup(hostname, options, callback) {
   dns.lookup(hostname,{all:true},(error, addresses) => {
     if (error) return callback(error);
-    if (!addresses.length || addresses.some(a=>!publicAddress(a.address))) return callback(Error('UNSAFE_MEDIA_URL'));
+    if (!addresses.length) return callback(unsafeUrl('DNS_EMPTY'));
+    if (addresses.some(a=>!publicAddress(a.address) && !fakeIp(a.address)))
+      return callback(unsafeUrl('DNS_NON_PUBLIC_IP'));
+    if (addresses.some(a=>fakeIp(a.address)) && !officialFakeIp(hostname))
+      return callback(unsafeUrl('DNS_FAKE_IP_198_18'));
     // Return the validated addresses directly, avoiding a second DNS lookup.
     if (options.all) callback(null,addresses);
     else callback(null,addresses[0].address,addresses[0].family);
@@ -43,7 +69,9 @@ async function boundedDownload(value, redirects=0) {
       if ([301,302,303,307,308].includes(res.statusCode)) {
         res.resume(); clearTimeout(timer);
         if (redirects>=3 || !res.headers.location) return reject(Error('MEDIA_REDIRECT'));
-        return boundedDownload(new URL(res.headers.location,url).href, redirects+1).then(resolve,reject);
+        let target;
+        try{target=new URL(res.headers.location,url).href;}catch{return reject(Error('MEDIA_REDIRECT'));}
+        return boundedDownload(target, redirects+1).then(resolve,reject);
       }
       if (res.statusCode!==200) {res.resume(); return reject(Error('MEDIA_DOWNLOAD_FAILED'));}
       if (Number(res.headers['content-length'])>MAX_INPUT+64) {res.destroy();return reject(Error('IMAGE_TOO_LARGE'));}
@@ -107,4 +135,4 @@ async function verifyImages(files,{sizes=false}={}){
     if(sizes)return JSON.parse(result.stdout);
   }catch{throw Error('INVALID_IMAGE_DATA');}
 }
-module.exports={publicAddress,safeUrl,publicLookup,boundedDownload,downloadImage,prepareImages,imageExtension,outputFiles,verifyImages};
+module.exports={publicAddress,safeUrl,publicLookup,boundedDownload,downloadImage,prepareImages,imageExtension,outputFiles,verifyImages,mediaUrlReasons};

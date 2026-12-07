@@ -59,7 +59,7 @@ class Settings:
         self.values = {"engine_path": str(DEFAULT_ENGINE), "output_root": str(DEFAULT_OUTPUT)}
         if self.file.exists():
             saved = json.loads(self.file.read_text(encoding="utf-8"))
-            self.values.update({key: saved[key] for key in self.values if key in saved})
+            self.values.update({key: saved[key] for key in (*self.values, 'privacy_assets_dir') if key in saved})
         else:
             write_json(self.file, self.values)
 

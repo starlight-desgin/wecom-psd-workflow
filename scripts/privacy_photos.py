@@ -10,13 +10,12 @@ import json
 import math
 import shutil
 import sys
-import tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.config import Settings
+from app.config import Settings, write_json
 from app.photocraft import PhotoCraft
 from scripts.case_workspace import case_workspace
 from scripts.photo_brightness import MAX_GAMMA
@@ -40,10 +39,13 @@ def metadata(path):
 def asset_for(campus):
     if campus not in CAMPUS:
         raise ValueError('请明确院区；无对应素材时不能擅自换用通用头像。')
-    target = ASSETS / CAMPUS[campus]
+    settings = Settings()
+    configured = settings.values.get('privacy_assets_dir')
+    assets = settings.root / configured if configured else ASSETS
+    target = assets / CAMPUS[campus]
     if not target.is_file():
         # Search only the user's existing material tree, never unrelated accounts.
-        candidates = [p for p in ASSETS.parent.rglob(CAMPUS[campus])
+        candidates = [p for p in assets.parent.rglob(CAMPUS[campus])
                       if not any('备份' in q or 'backup' in q.lower() for q in p.parts)]
         if len(candidates) != 1:
             raise FileNotFoundError('未找到唯一的院区头像，请管理员检查素材目录。')
@@ -350,7 +352,7 @@ def render(spec, output, work_root):
                     'preserve':photo.get('preserve',[]),'inspection':photo.get('inspection',''),
                     'alphaCoverageChecked':True,'visualReview':'pending'})
     report_path=output/'privacy-report.json'
-    report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    write_json(report_path, report)
     return {'images':[p['output'] for p in report['photos']],'report':str(report_path),'crowdReview':review_details}
 
 def detail(source, output, rect, work_root):
@@ -391,13 +393,7 @@ def verify_report(report_file, expected, *, reviewed=False):
     if len(hashes)!=len(set(hashes)): raise ValueError('报告存在重复原图')
     if expected and not set(map(digest,expected)).issubset(hashes): raise ValueError('本次原图有漏处理')
     if changed:
-        with tempfile.NamedTemporaryFile(dir=file.parent,delete=False) as tmp:
-            staged=Path(tmp.name)
-        try:
-            staged.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
-            staged.replace(file)
-        finally:
-            staged.unlink(missing_ok=True)
+        write_json(file, data)
     return {'verified':True,'count':len(rows),'images':[r['output'] for r in rows]}
 
 def main():

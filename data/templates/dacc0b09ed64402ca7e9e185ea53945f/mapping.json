@@ -198,7 +198,12 @@
         20
       ],
       "annotation_line_id": 20,
-      "verified_anchors": null
+      "verified_anchors": {
+        "sha256": "0ff9473630c5e4b5393fdb56983c1f06c1f1b91d81c5cadd62bd2105a3302f82",
+        "head_x": 414.0,
+        "head_y": 375.0,
+        "feet_y": 787.0
+      }
     },
     {
       "key": "after",
@@ -224,7 +229,12 @@
         36
       ],
       "annotation_line_id": 36,
-      "verified_anchors": null
+      "verified_anchors": {
+        "sha256": "9e6ba76e6ba3682aeab4f73560b395b78557ff6afdba44a7696d39dbabf14653",
+        "head_x": 1320.0,
+        "head_y": 1324.0,
+        "feet_y": 2798.0
+      }
     }
   ],
   "fixed_texts": [],
